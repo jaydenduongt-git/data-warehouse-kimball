@@ -1,0 +1,13 @@
+pmkKimballDw:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('PMK_DW_HOST', '127.0.0.1') }}"
+      port: "{{ env_var('PMK_DW_PORT', '5432') | int }}"
+      user: "{{ env_var('PMK_DW_USER') }}"
+      password: "{{ env_var('PMK_DW_PASSWORD') }}"
+      dbname: "{{ env_var('PMK_DW_DB', 'pmk_dw') }}"
+      schema: dev_mart
+      threads: 4
+      keepalives_idle: 0

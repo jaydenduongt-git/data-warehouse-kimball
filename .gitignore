@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+.env.*
+!.env.example
+profiles.yml
+target/
+dbt_packages/
+logs/
+*.log

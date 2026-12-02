@@ -1,0 +1,31 @@
+name: "pmkKimballDw"
+version: "0.1.0"
+config-version: 2
+
+profile: "pmkKimballDw"
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  pmkKimballDw:
+    staging:
+      +schema: stg
+      +materialized: view
+    intermediate:
+      +schema: int
+      +materialized: ephemeral
+    marts:
+      +schema: mart
+      +materialized: table
+    semantic:
+      +schema: sem
+      +materialized: view
