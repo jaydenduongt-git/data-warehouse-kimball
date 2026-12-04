@@ -12,7 +12,7 @@ Review the change at the scale its risk requires. This skill reviews and guides;
 1. Inspect the working tree and diff; distinguish task changes from pre-existing work.
 2. Identify the changed contract: API, function, CLI, schema, event, configuration, permissions, output format, or operational behavior.
 3. Trace direct callers and consumers, including tests, jobs, reports, workflows, and docs that depend on that contract. Verify interfaces from source.
-4. Check across six lenses: **correctness** (edge cases, rounding, time zones, broken callers), **risk** (injection, secrets, missing validation, transaction safety), **scale** (races, repeated work, unbounded growth), **missing tests** (risky branches without failure tests), **speed**, and **lean** (dead code, speculative options, or duplicated logic to delete/reuse). Prioritize findings by severity with evidence.
+4. Check across six lenses: **correctness** (edge cases, rounding, time zones, broken callers), **risk** (injection, secrets, missing validation, transaction safety), **scale** (races, repeated work, unbounded growth), **missing tests & false passes** (risky branches without failure tests, relaxed assertions, or stale fixtures), **speed**, and **lean** (dead code, speculative options, or duplicated logic to delete/reuse). Prioritize findings by severity with evidence.
 5. Recommend only relevant verification and documentation updates. Do not deploy or make an external change unless requested and authorized.
 
 ## Output

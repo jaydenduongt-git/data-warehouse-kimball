@@ -18,7 +18,7 @@ Use this skill when authoring or reviewing `dbt-core` models, macros, sources, s
    - Choose `view`, `table`, `ephemeral`, or `incremental` (`merge` / `delete+insert` with explicit `unique_key`) based on grain and volume.
    - Quote mixed-case identifiers consistently on PostgreSQL so `camelCase` columns do not silently fold to lowercase.
 4. **Verify before done:**
-   - Run `dbt parse`, `dbt compile`, and `dbt test` (or `make dbt-parse` / CI) after the final edit and cite exact observed output. If `dbt` or the target database is unavailable, report the gap explicitly instead of claiming a pass.
+   - Run `dbt parse`, `dbt compile`, and `dbt test` (or `make dbt-parse` / CI) after the final edit and cite exact observed output. Check for false passes (vacuous tests on empty models/fixtures or skipped schema assertions). If `dbt` or the target database is unavailable, report the gap explicitly instead of claiming a pass.
 
 ## Hard Boundaries
 
