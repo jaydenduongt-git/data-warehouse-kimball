@@ -21,7 +21,7 @@ dbt-parse:
 
 sql-lint:
 	@test -x "$(SQLFLUFF)" || (echo "sqlfluff not found; install requirements.txt into .venv first" && exit 1)
-	"$(SQLFLUFF)" lint --config .sqlfluff --ignore-local-config analyses
+	"$(SQLFLUFF)" lint --config .sqlfluff --ignore-local-config analyses tests/dbt
 
 check: lint test
 

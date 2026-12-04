@@ -1,0 +1,41 @@
+"""Unit tests for pre-run orchestration, quarantine, and governance cutover gates."""
+from __future__ import annotations
+
+from pathlib import Path
+import unittest
+
+from src.pre_run_gate import check_upstream_run_ready, evaluate_quarantine_rate, list_open_decisions
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+class PreRunGateTests(unittest.TestCase):
+    def test_upstream_run_ready_requires_success_and_freshness(self) -> None:
+        ok, _ = check_upstream_run_ready("success", True)
+        self.assertTrue(ok)
+        ok, msg = check_upstream_run_ready("failed", True)
+        self.assertFalse(ok)
+        self.assertIn("failed", msg)
+        ok, msg = check_upstream_run_ready("success", False)
+        self.assertFalse(ok)
+        self.assertIn("freshness", msg)
+
+    def test_quarantine_rate_threshold(self) -> None:
+        ok, _ = evaluate_quarantine_rate(2, 100, max_rate=0.05)
+        self.assertTrue(ok)
+        ok, msg = evaluate_quarantine_rate(6, 100, max_rate=0.05)
+        self.assertFalse(ok)
+        self.assertIn("6.00%", msg)
+        ok, _ = evaluate_quarantine_rate(0, 0)
+        self.assertTrue(ok)
+
+    def test_open_decisions_detected_from_register(self) -> None:
+        open_ids = list_open_decisions(REPO_ROOT / "docs" / "governance" / "decisionRegister.md")
+        self.assertEqual(
+            open_ids,
+            ["DEC-001", "DEC-002", "DEC-003", "DEC-004", "DEC-005", "DEC-006", "DEC-007"],
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

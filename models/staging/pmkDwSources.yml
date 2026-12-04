@@ -1,0 +1,51 @@
+version: 2
+
+sources:
+  - name: pmkDwRaw
+    description: >
+      Upstream raw/ingestion tables populated by ingestion/pmk_dw_preprod.
+      Never reference legacy mv* or vwBi* views as dbt sources.
+      Column-level freshness fields marked VERIFY AGAINST LIVE SCHEMA/SOURCE via analyses/discoverLiveSchema.sql.
+    database: "{{ env_var('PMK_DW_DB', 'pmk_dw') }}"
+    schema: "{{ env_var('PMK_DW_SOURCE_SCHEMA', 'preProd') }}"
+    tables:
+      - name: invoices
+        description: KiotViet POS/ERP invoices header table (VERIFY AGAINST LIVE SCHEMA/SOURCE).
+      - name: invoiceDetails
+        description: KiotViet invoice line items (VERIFY AGAINST LIVE SCHEMA/SOURCE).
+      - name: returns
+        description: KiotViet customer returns header table (VERIFY AGAINST LIVE SCHEMA/SOURCE).
+      - name: returnDetails
+        description: KiotViet customer return line items (VERIFY AGAINST LIVE SCHEMA/SOURCE).
+      - name: customers
+        description: KiotViet customers master (VERIFY AGAINST LIVE SCHEMA/SOURCE).
+      - name: products
+        description: KiotViet products master (VERIFY AGAINST LIVE SCHEMA/SOURCE).
+      - name: productUnits
+        description: KiotViet product UoM conversions (VERIFY AGAINST LIVE SCHEMA/SOURCE).
+      - name: productFormulas
+        description: KiotViet BOM / formula relationships (VERIFY AGAINST LIVE SCHEMA/SOURCE).
+      - name: transfers
+        description: KiotViet inventory transfers header (VERIFY AGAINST LIVE SCHEMA/SOURCE).
+      - name: transferDetails
+        description: KiotViet inventory transfer lines (VERIFY AGAINST LIVE SCHEMA/SOURCE).
+      - name: purchaseOrders
+        description: KiotViet purchase orders header (VERIFY AGAINST LIVE SCHEMA/SOURCE).
+      - name: branch
+        description: KiotViet operating branches (VERIFY AGAINST LIVE SCHEMA/SOURCE).
+      - name: users
+        description: KiotViet employees/users (VERIFY AGAINST LIVE SCHEMA/SOURCE).
+      - name: invoices_imports
+        description: Web-export / Excel invoice snapshot (VERIFY AGAINST LIVE SCHEMA/SOURCE).
+      - name: customers_imports
+        description: Web-export / Excel customer snapshot (VERIFY AGAINST LIVE SCHEMA/SOURCE).
+      - name: customerLeadsImport
+        description: Google Sheet leads snapshot (VERIFY AGAINST LIVE SCHEMA/SOURCE).
+      - name: acctCompany
+        description: Accounting company crosswalk/entity table (VERIFY AGAINST LIVE SCHEMA/SOURCE).
+      - name: acctCustomerCrosswalk
+        description: Customer accounting crosswalk (VERIFY AGAINST LIVE SCHEMA/SOURCE).
+      - name: acctProductCrosswalk
+        description: Product accounting crosswalk (VERIFY AGAINST LIVE SCHEMA/SOURCE).
+      - name: dim_date
+        description: Calendar source table with Gregorian, fiscal, and Vietnamese lunar/Tet attributes (VERIFY AGAINST LIVE SCHEMA/SOURCE).

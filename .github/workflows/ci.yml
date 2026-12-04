@@ -31,7 +31,7 @@ jobs:
           ruff check --config ruff.toml src tests
           python -m compileall -q src tests
           python -m unittest discover -s tests/unit -v
-      - name: dbt parse (offline compile check)
+      - name: dbt parse & SQL lint
         env:
           PMK_DW_USER: ci_placeholder
           PMK_DW_PASSWORD: ci_placeholder
@@ -39,3 +39,4 @@ jobs:
           test -f profiles.yml || cp profiles.yml.example profiles.yml
           dbt deps --profiles-dir .
           dbt parse --profiles-dir .
+          sqlfluff lint --config .sqlfluff --ignore-local-config analyses tests/dbt
