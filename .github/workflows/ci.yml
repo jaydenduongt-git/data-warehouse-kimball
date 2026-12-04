@@ -35,4 +35,7 @@ jobs:
         env:
           PMK_DW_USER: ci_placeholder
           PMK_DW_PASSWORD: ci_placeholder
-        run: dbt parse --profiles-dir .
+        run: |
+          test -f profiles.yml || cp profiles.yml.example profiles.yml
+          dbt deps --profiles-dir .
+          dbt parse --profiles-dir .
