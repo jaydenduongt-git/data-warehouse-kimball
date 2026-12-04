@@ -1,9 +1,10 @@
 # PMK Kimball Data Warehouse (`data-warehouse-kimball`) — Agent Contract
 
 ## Context & Baseline
-- **Platform:** `pmk_dw` on Google Cloud SQL for PostgreSQL, Python ELT, `dbt-core` transformations/tests, Cloud Run Jobs.
+- **Platform:** `pmk_dw` on Google Cloud SQL for PostgreSQL (`analytics` target schema), Python ELT, `dbt-core` transformations/tests, Cloud Run Jobs.
 - **Upstream Ingestion:** `../ingestion/pmk_dw_preprod/` (inspect its `sql/migrations/` and `common/` before referencing any source table or column).
 - **Business Timezone:** `Asia/Ho_Chi_Minh`.
+- **Standard & Governance:** Follow [PMK_KIMBALL_STANDARD_v1.md](docs/standard/PMK_KIMBALL_STANDARD_v1.md), [decisionRegister.md](docs/governance/decisionRegister.md), and the subagent roles in [.agents/AGENTS_CATALOG.md](.agents/AGENTS_CATALOG.md).
 
 ## Non-Negotiable Rules
 1. **English `camelCase` Everywhere:** Use English `camelCase` for all target schemas, tables, columns, dbt models, keys, and fields (e.g., `factSalesLines`, `customerSk`, `sourceSystem`). Quote mixed-case identifiers in PostgreSQL. Keep raw source names unchanged in the raw/source-preserving layer only.

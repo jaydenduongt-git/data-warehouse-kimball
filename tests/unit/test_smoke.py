@@ -5,7 +5,13 @@ import os
 import unittest
 from unittest.mock import patch
 
-from src.config import BUSINESS_TIMEZONE, REPORTING_STATUSES, WarehouseConfig
+from src.config import (
+    BUSINESS_TIMEZONE,
+    DEFAULT_SOURCE_SCHEMA,
+    DEFAULT_TARGET_SCHEMA,
+    REPORTING_STATUSES,
+    WarehouseConfig,
+)
 
 
 class ConfigTests(unittest.TestCase):
@@ -15,6 +21,9 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(cfg.host, "127.0.0.1")
         self.assertEqual(cfg.port, 5432)
         self.assertEqual(cfg.database, "pmk_dw")
+        self.assertEqual(cfg.schema, DEFAULT_TARGET_SCHEMA)
+        self.assertEqual(cfg.schema, "analytics")
+        self.assertEqual(cfg.source_schema, DEFAULT_SOURCE_SCHEMA)
         self.assertEqual(cfg.timezone, BUSINESS_TIMEZONE)
         self.assertEqual(REPORTING_STATUSES, ("included", "excluded", "review"))
 

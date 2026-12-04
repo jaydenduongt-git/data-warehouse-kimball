@@ -5,6 +5,8 @@ from dataclasses import dataclass
 import os
 
 BUSINESS_TIMEZONE = "Asia/Ho_Chi_Minh"
+DEFAULT_TARGET_SCHEMA = "analytics"
+DEFAULT_SOURCE_SCHEMA = "preProd"
 REPORTING_STATUSES = ("included", "excluded", "review")
 
 
@@ -16,6 +18,8 @@ class WarehouseConfig:
     port: int
     database: str
     user: str
+    schema: str = DEFAULT_TARGET_SCHEMA
+    source_schema: str = DEFAULT_SOURCE_SCHEMA
     timezone: str = BUSINESS_TIMEZONE
 
     @classmethod
@@ -32,4 +36,6 @@ class WarehouseConfig:
             port=port,
             database=os.getenv("PMK_DW_DB", "pmk_dw").strip() or "pmk_dw",
             user=os.getenv("PMK_DW_USER", "").strip(),
+            schema=os.getenv("PMK_DW_SCHEMA", DEFAULT_TARGET_SCHEMA).strip() or DEFAULT_TARGET_SCHEMA,
+            source_schema=os.getenv("PMK_DW_SOURCE_SCHEMA", DEFAULT_SOURCE_SCHEMA).strip() or DEFAULT_SOURCE_SCHEMA,
         )
