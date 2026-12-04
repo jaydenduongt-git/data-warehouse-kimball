@@ -25,3 +25,10 @@ Use these bounded role definitions with `define_subagent`, `run_workflow`, or `/
 - **Primary Skill:** `data-governance-and-contracts` (supporting: `security-and-recovery`)
 - **Owns:** Auditing [decisionRegister.md](../docs/governance/decisionRegister.md), [dataAssetRegister.md](../docs/governance/dataAssetRegister.md), `reportingStatus` vs. `quarantine` separation, `bi_reader` least-privilege grants, and BigQuery portability notes.
 - **Hard Rules:** Never approve mart cutover while blocking `DEC-*` items remain `Open` without stakeholder sign-off.
+
+## 5. `delivery-value-analyst`
+- **Type / Tools:** Read-only (`EnableWriteTools: false`, `EnableSubagentTools: false`)
+- **Primary Skill:** `delivery-and-value-tracking` (supporting: `process-improvement`, `data-driven-decisions`)
+- **Owns:** Auditing [deliveryLedger.md](../docs/governance/deliveryLedger.md), [decisionRegister.md](../docs/governance/decisionRegister.md), [valueBriefTemplate.md](../docs/governance/valueBriefTemplate.md), CI/parity logs, and BI adoption metrics.
+- **Output:** Weekly Leadership & Engineering Scorecard (stage cycle times, aged `DEC-*` blockers, rework/quarantine rate, and realized business value).
+- **Hard Rules:** Never count `dbt run` alone as business value; require observed adoption or measured KPI/toil evidence.

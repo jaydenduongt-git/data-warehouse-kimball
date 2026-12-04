@@ -15,6 +15,7 @@ Use this skill only when the request spans capabilities, has meaningful dependen
    - End-to-end audit → `top-down-investigation`; architecture/tradeoffs → `system-architecture`.
    - Dimensional modeling / star schema → `kimball-data-modeling`; dbt models/macros/tests → `dbt-engineering`.
    - Data contracts / RACI / reporting eligibility → `data-governance-and-contracts`.
+   - End-to-end delivery / value / ROI tracking → `delivery-and-value-tracking`.
    - Python → `python-engineering`; SQL → `sql-engineering`; DDL/migration → `safe-database-change`.
    - Pipeline discrepancy → `data-pipeline-analysis`; runtime failure → `incident-root-cause`; toil/bottleneck → `process-improvement`.
    - Backfill → `data-sync-backfill`; ETL/report build → `data-workflow-builder`.
