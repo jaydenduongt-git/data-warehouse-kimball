@@ -22,3 +22,4 @@ Use this skill to protect sensitive warehouse data across raw, staging, mart, an
 
 - Never run BI dashboards or AI tools with ETL/superuser credentials.
 - Never present unsourced legal or regulatory conclusions.
+- Never assume or guess unverified state, schemas, or results; cite only observed evidence.

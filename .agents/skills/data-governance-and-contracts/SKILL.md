@@ -24,3 +24,4 @@ Use this skill to define ownership, data contracts, access boundaries, and gover
 
 - Never present unsourced legal or regulatory conclusions; route compliance questions to qualified stakeholders.
 - Never silently alter certified BI definitions without reconciliation, communication, and rollback steps.
+- Never assume or guess unverified state, schemas, or results; cite only observed evidence.

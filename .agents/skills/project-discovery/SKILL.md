@@ -27,3 +27,6 @@ Return a compact handoff to the orchestrator when another capability is needed: 
 
 For non-routine work, search this skill's `references/lessons.md` only for a relevant edge case. Add one concise, verified lesson only when it would change future decisions; keep project-specific facts in the project adapter. Do not record secrets, personal data, transient state, or guesses. Promote repeated lessons into this skill and prune stale or duplicate notes.
 
+## Evidence Rule
+
+- Never assume or guess unverified state, schemas, or results; cite only observed evidence.

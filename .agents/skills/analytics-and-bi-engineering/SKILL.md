@@ -22,3 +22,4 @@ Use this skill when implementing semantic views (`sem*`), certifying KPIs, or mi
 
 - Never silently change a certified KPI definition without owner sign-off and parity reconciliation.
 - Never grant BI consumers direct access to raw or quarantine tables.
+- Never assume or guess unverified state, schemas, or results; cite only observed evidence.

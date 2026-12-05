@@ -22,3 +22,4 @@ Use this skill when building or auditing test suites across Python, SQL, and dbt
 
 - Never relax assertions or delete failing tests to make CI green.
 - Never report mocked or filtered test runs as full end-to-end passes.
+- Never assume or guess unverified state, schemas, or results; cite only observed evidence.

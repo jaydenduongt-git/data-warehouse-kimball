@@ -34,3 +34,7 @@ When delegating to subagents for independent bounded work, assign distinct outpu
 
 - Load one primary skill and only needed references; reuse collected evidence instead of rerunning commands.
 - Before non-routine work, check the skill's `references/lessons.md`; add a bullet (`context -> guardrail`) only for durable, non-secret findings, and promote repeated rules into `SKILL.md` (`<= 60` lines).
+
+## Evidence Rule
+
+- Never assume or guess unverified state, schemas, or results; cite only observed evidence.
