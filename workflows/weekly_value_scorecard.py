@@ -14,7 +14,7 @@ scorecard_schema = {
 }
 
 analyst_prompt = (
-    "Act as delivery-value-analyst (see .agents/agents/roles.json and shared/skills/delivery-and-value-tracking/SKILL.md). "
+    "Act as governance-and-value-auditor (see .agents/agents/roles.json and shared/skills/delivery-and-value-tracking/SKILL.md). "
     "Inspect docs/governance/deliveryLedger.md, docs/governance/decisionRegister.md, and recent git history. "
     "Summarize realized value (never count dbt run alone), the top flow bottleneck, Open DEC-* blockers, and next actions."
 )

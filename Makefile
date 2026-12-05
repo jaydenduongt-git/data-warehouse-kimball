@@ -25,6 +25,8 @@ sql-lint:
 
 check: lint test
 
+CORE_SKILLS := analytics-and-bi-engineering contract-and-integration-testing data-governance-and-contracts data-security-and-privacy dbt-engineering git-push-gate kimball-data-modeling project-discovery python-engineering safe-database-change sql-engineering task-orchestration
+
 sync-skills:
-	"$(PYTHON)" "$(SHARED_SKILLS_SYNC)" --dest .agents/skills
-	"$(PYTHON)" "$(SHARED_SKILLS_SYNC)" --dest .agents/skills --check
+	"$(PYTHON)" "$(SHARED_SKILLS_SYNC)" --dest .agents/skills --skills $(CORE_SKILLS)
+	"$(PYTHON)" "$(SHARED_SKILLS_SYNC)" --dest .agents/skills --skills $(CORE_SKILLS) --check

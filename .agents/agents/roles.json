@@ -1,6 +1,6 @@
 {
   "catalog": "data-warehouse-kimball",
-  "version": "1.0",
+  "version": "1.1",
   "roles": [
     {
       "name": "schema-inspector",
@@ -47,7 +47,7 @@
       "enable_write_tools": true,
       "enable_subagent_tools": false,
       "primary_skill": "dbt-engineering",
-      "supporting_skills": ["contract-and-integration-testing", "data-pipeline-analysis"],
+      "supporting_skills": ["contract-and-integration-testing"],
       "writable_paths": ["tests/"],
       "inputs": [
         "Makefile",
@@ -61,59 +61,23 @@
       ]
     },
     {
-      "name": "governance-security-auditor",
+      "name": "governance-and-value-auditor",
       "read_only": true,
       "enable_write_tools": false,
       "enable_subagent_tools": false,
       "primary_skill": "data-governance-and-contracts",
-      "supporting_skills": ["data-security-and-privacy", "security-and-recovery"],
+      "supporting_skills": ["data-security-and-privacy", "delivery-and-value-tracking"],
       "writable_paths": [],
       "inputs": [
         "docs/governance/decisionRegister.md",
         "docs/governance/dataAssetRegister.md",
+        "docs/governance/deliveryLedger.md",
         "sql/rbac_analytics.sql"
       ],
-      "output": "Go/no-go governance and RBAC audit report with blocking DEC-* items.",
+      "output": "Go/no-go governance, RBAC, and delivery-value scorecard with blocking DEC-* items.",
       "hard_boundaries": [
         "Never approve mart cutover while blocking DEC-* items remain Open.",
-        "Never expose raw PII or bypass bi_analytics_reader / ai_analytics_reader boundaries."
-      ]
-    },
-    {
-      "name": "delivery-value-analyst",
-      "read_only": true,
-      "enable_write_tools": false,
-      "enable_subagent_tools": false,
-      "primary_skill": "delivery-and-value-tracking",
-      "supporting_skills": ["process-improvement", "data-driven-decisions"],
-      "writable_paths": [],
-      "inputs": [
-        "docs/governance/deliveryLedger.md",
-        "docs/governance/valueBriefTemplate.md",
-        "docs/governance/decisionRegister.md"
-      ],
-      "output": "Weekly Leadership & Engineering Scorecard covering cycle times, aged DEC-* blockers, rework, and realized ROI.",
-      "hard_boundaries": [
-        "Never count dbt run alone as business value without observed adoption or KPI/toil evidence."
-      ]
-    },
-    {
-      "name": "ai-security-and-ops-reviewer",
-      "read_only": true,
-      "enable_write_tools": false,
-      "enable_subagent_tools": false,
-      "primary_skill": "ai-app-security",
-      "supporting_skills": ["ai-agent-and-llm-engineering", "observability-and-sre", "data-security-and-privacy"],
-      "writable_paths": [],
-      "inputs": [
-        "sql/rbac_analytics.sql",
-        "docs/standard/PMK_KIMBALL_STANDARD_v1.md",
-        "workflows/"
-      ],
-      "output": "AI app security, least-privilege tool/DB access, and observability/FinOps readiness report.",
-      "hard_boundaries": [
-        "Never allow AI tools direct write access or unmasked PII retrieval.",
-        "Never embed secrets or PII in prompts, logs, or eval fixtures."
+        "Never expose raw PII or count dbt run alone as realized business value."
       ]
     }
   ]

@@ -20,7 +20,7 @@ qa_prompt = (
 )
 
 gov_prompt = (
-    "Act as governance-security-auditor (see .agents/agents/roles.json). "
+    "Act as governance-and-value-auditor (see .agents/agents/roles.json). "
     "Read docs/governance/decisionRegister.md, docs/governance/dataAssetRegister.md, and sql/rbac_analytics.sql. "
     "Report any Open DEC-* blockers or RBAC/PII gaps."
 )
