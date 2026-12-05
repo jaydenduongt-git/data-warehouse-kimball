@@ -13,13 +13,14 @@ Use this skill only when the request spans capabilities, has meaningful dependen
 2. Choose **one primary skill** responsible for the user's outcome. Add a supporting skill only for a distinct capability the primary skill cannot cover:
    - Repo orientation → `project-discovery`; clarify fuzzy goals → `define-goal`.
    - End-to-end audit → `top-down-investigation`; architecture/tradeoffs → `system-architecture`.
-   - Dimensional modeling / star schema → `kimball-data-modeling`; dbt models/macros/tests → `dbt-engineering`.
-   - Data contracts / RACI / reporting eligibility → `data-governance-and-contracts`.
-   - End-to-end delivery / value / ROI tracking → `delivery-and-value-tracking`.
-   - Python → `python-engineering`; SQL → `sql-engineering`; DDL/migration → `safe-database-change`.
+   - Dimensional modeling → `kimball-data-modeling`; dbt → `dbt-engineering`; BI/semantic → `analytics-and-bi-engineering`.
+   - Data contracts / RACI → `data-governance-and-contracts`; data security/PII → `data-security-and-privacy`.
+   - AI/LLM apps → `ai-agent-and-llm-engineering`; AI app security → `ai-app-security`.
+   - End-to-end delivery / ROI → `delivery-and-value-tracking`; observability/SLAs/FinOps → `observability-and-sre`.
+   - Python → `python-engineering`; SQL → `sql-engineering`; DDL → `safe-database-change`; testing → `contract-and-integration-testing`.
    - Pipeline discrepancy → `data-pipeline-analysis`; runtime failure → `incident-root-cause`; toil/bottleneck → `process-improvement`.
    - Backfill → `data-sync-backfill`; ETL/report build → `data-workflow-builder`.
-   - Release → `deploy-and-release`; diff impact → `change-impact-review`; security/DR → `security-and-recovery`; push check → `git-push-gate`.
+   - Release → `deploy-and-release`; diff impact → `change-impact-review`; infra security/DR → `security-and-recovery`; push → `git-push-gate`.
    - Business decision → `data-driven-decisions` + local domain skill.
 3. Keep one primary owner for integration and final verification; supporting skills return bounded outputs without repeating completed steps.
 4. **Live-proof gate:** Verify against acceptance criteria with **observed post-edit proof** (tests, lint, CI, query, or deploy status). Never report 100% done if any check was skipped or blocked.

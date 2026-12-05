@@ -32,3 +32,10 @@ Use these bounded role definitions with `define_subagent`, `run_workflow`, or `/
 - **Owns:** Auditing [deliveryLedger.md](../docs/governance/deliveryLedger.md), [decisionRegister.md](../docs/governance/decisionRegister.md), [valueBriefTemplate.md](../docs/governance/valueBriefTemplate.md), CI/parity logs, and BI adoption metrics.
 - **Output:** Weekly Leadership & Engineering Scorecard (stage cycle times, aged `DEC-*` blockers, rework/quarantine rate, and realized business value).
 - **Hard Rules:** Never count `dbt run` alone as business value; require observed adoption or measured KPI/toil evidence.
+
+## 6. `ai-security-and-ops-reviewer`
+- **Type / Tools:** Read-only (`EnableWriteTools: false`, `EnableSubagentTools: false`)
+- **Primary Skill:** `ai-app-security` (supporting: `ai-agent-and-llm-engineering`, `observability-and-sre`, `data-security-and-privacy`)
+- **Owns:** Reviewing AI workspace `sem*` boundaries, `ai_analytics_reader` least-privilege access, prompt-injection isolation, `runId` telemetry, and Cloud SQL/Cloud Run timeout & FinOps guardrails.
+- **Output:** AI security & operational readiness report.
+- **Hard Rules:** Never allow AI tools direct write access, unmasked PII retrieval, or secrets in prompts/logs.

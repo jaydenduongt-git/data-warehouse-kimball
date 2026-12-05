@@ -27,7 +27,7 @@
       "enable_write_tools": true,
       "enable_subagent_tools": false,
       "primary_skill": "kimball-data-modeling",
-      "supporting_skills": ["dbt-engineering", "pmk-analytics-adapter"],
+      "supporting_skills": ["dbt-engineering", "analytics-and-bi-engineering", "pmk-analytics-adapter"],
       "writable_paths": ["models/", "macros/", "seeds/", "snapshots/"],
       "inputs": [
         "docs/standard/PMK_KIMBALL_STANDARD_v1.md",
@@ -47,7 +47,7 @@
       "enable_write_tools": true,
       "enable_subagent_tools": false,
       "primary_skill": "dbt-engineering",
-      "supporting_skills": ["data-pipeline-analysis"],
+      "supporting_skills": ["contract-and-integration-testing", "data-pipeline-analysis"],
       "writable_paths": ["tests/"],
       "inputs": [
         "Makefile",
@@ -66,7 +66,7 @@
       "enable_write_tools": false,
       "enable_subagent_tools": false,
       "primary_skill": "data-governance-and-contracts",
-      "supporting_skills": ["security-and-recovery"],
+      "supporting_skills": ["data-security-and-privacy", "security-and-recovery"],
       "writable_paths": [],
       "inputs": [
         "docs/governance/decisionRegister.md",
@@ -95,6 +95,25 @@
       "output": "Weekly Leadership & Engineering Scorecard covering cycle times, aged DEC-* blockers, rework, and realized ROI.",
       "hard_boundaries": [
         "Never count dbt run alone as business value without observed adoption or KPI/toil evidence."
+      ]
+    },
+    {
+      "name": "ai-security-and-ops-reviewer",
+      "read_only": true,
+      "enable_write_tools": false,
+      "enable_subagent_tools": false,
+      "primary_skill": "ai-app-security",
+      "supporting_skills": ["ai-agent-and-llm-engineering", "observability-and-sre", "data-security-and-privacy"],
+      "writable_paths": [],
+      "inputs": [
+        "sql/rbac_analytics.sql",
+        "docs/standard/PMK_KIMBALL_STANDARD_v1.md",
+        "workflows/"
+      ],
+      "output": "AI app security, least-privilege tool/DB access, and observability/FinOps readiness report.",
+      "hard_boundaries": [
+        "Never allow AI tools direct write access or unmasked PII retrieval.",
+        "Never embed secrets or PII in prompts, logs, or eval fixtures."
       ]
     }
   ]
