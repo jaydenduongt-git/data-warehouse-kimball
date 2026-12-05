@@ -11,7 +11,7 @@ Use this skill only when the request spans capabilities, has meaningful dependen
 
 1. State the requested outcome, constraints, and environment. Read the active project's entrypoint and only the local rules relevant to this task.
 2. Choose **one primary skill** responsible for the user's outcome. Add a supporting skill only for a distinct capability the primary skill cannot cover:
-   - Repo orientation → `project-discovery`; clarify fuzzy goals → `define-goal`.
+   - Repo orientation → `project-discovery`; clarify fuzzy goals → `define-goal`; methodology + gap-to-build gate → `methodology-and-gap-gate`.
    - End-to-end audit → `top-down-investigation`; architecture/tradeoffs → `system-architecture`.
    - Dimensional modeling → `kimball-data-modeling`; dbt → `dbt-engineering`; BI/semantic → `analytics-and-bi-engineering`.
    - Data contracts / RACI → `data-governance-and-contracts`; data security/PII → `data-security-and-privacy`.
