@@ -45,6 +45,26 @@ class NamingAndContractTests(unittest.TestCase):
                     f"Postgres-only SQL construct found in {sql_file.relative_to(REPO_ROOT)}",
                 )
 
+    def test_governance_scratchpads_stay_within_line_budget(self) -> None:
+        for rel in (
+            "AGENTS.md",
+            ".agents/AGENTS_CATALOG.md",
+            "docs/governance/decisionRegister.md",
+            "docs/governance/deliveryLedger.md",
+        ):
+            lines = (REPO_ROOT / rel).read_text(encoding="utf-8").splitlines()
+            self.assertLessEqual(len(lines), 120, f"{rel} exceeds 120-line context budget ({len(lines)} lines)")
+
+    def test_upstream_sql_covers_declared_sources(self) -> None:
+        upstream_sql_dir = REPO_ROOT.parent / "ingestion" / "pmk_dw_preprod" / "sql"
+        if not upstream_sql_dir.is_dir():
+            self.skipTest("Sibling ingestion/pmk_dw_preprod/sql not present in standalone checkout")
+        sql_corpus = "\n".join(p.read_text(encoding="utf-8", errors="ignore") for p in upstream_sql_dir.rglob("*.sql"))
+        sources = yaml.safe_load((REPO_ROOT / "models" / "staging" / "pmkDwSources.yml").read_text(encoding="utf-8"))
+        for src in sources["sources"]:
+            for tbl in src["tables"]:
+                self.assertIn(tbl["name"], sql_corpus, f"Source table {tbl['name']!r} not found in upstream SQL")
+
 
 if __name__ == "__main__":
     unittest.main()
