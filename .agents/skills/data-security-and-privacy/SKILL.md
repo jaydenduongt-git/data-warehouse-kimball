@@ -12,7 +12,7 @@ Use this skill to protect sensitive warehouse data across raw, staging, mart, an
 1. **Classify data before exposure:** Tag PII, HR/payroll, financial, and legal fields in the data asset register; never expose raw restricted fields in BI or AI layers.
 2. **Enforce layered least-privilege RBAC:**
    - Separate ETL/dbt runner roles (`dbt_runner`) from read-only BI (`bi_reader`) and AI (`ai_reader`) roles.
-   - Restrict BI/AI roles strictly to masked semantic views (`sem*`), revoking raw/staging/quarantine schemas.
+   - Restrict BI/AI roles strictly to masked semantic views (`sem*`), revoking/`DENY`ing raw/staging/quarantine schemas (and requiring `Encrypt=Mandatory` TLS on MS SQL Server).
 3. **Apply masking, retention & deletion rules:**
    - Mask or tokenize sensitive identifiers (`********1234`) in exposure views; enforce statement timeouts to limit bulk extraction.
    - Propagate deletions and honor legal holds per approved policy; route regulatory compliance questions to qualified stakeholders.

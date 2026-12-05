@@ -10,7 +10,7 @@ Use the project own migration framework, schema conventions, and access controls
 ## Workflow
 
 1. Read project instructions and inspect the current schema, migration history, consumers, and database target. Confirm the requested scope.
-2. Design a minimal migration that handles existing data, constraints, indexes, locking, application compatibility, and rollback/recovery. Prefer additive expand/migrate/contract steps for interfaces used by deployed consumers.
+2. Design a minimal migration that handles existing data, constraints, indexes, locking (`lock_timeout` / `SET LOCK_TIMEOUT`), application/SQL Server Agent job compatibility, and rollback/recovery. On MS SQL Server, wrap DDL/data steps in `SET XACT_ABORT ON` transactions where supported and prefer additive expand/migrate/contract steps.
 3. Make migrations repeatable only when that is the project convention; do not hide partial failures with broad exception handling. Add grants/policies and update dependent views/queries/tests as required.
 4. Validate first against the approved development/test target. Inspect the generated SQL (or run `python3 scripts/check_migration_hygiene.py <file.sql>` from this skill's `scripts/` directory) and expected data effects before a live write.
 5. Apply to shared or production environments only when explicitly requested and authorized. Verify schema state and representative dependent behavior afterward.

@@ -15,8 +15,8 @@ Use this skill when authoring or reviewing `dbt-core` models, macros, sources, s
    - Route `staging` (`stg`), `intermediate` (`int`), `quarantine`, `marts` (`analytics` or project target), and `semantic` (`sem`) explicitly via `generate_schema_name`.
    - Keep `profiles.yml` secrets in `env_var(...)`; never hardcode credentials.
 3. **Design safe materializations & incremental models:**
-   - Choose `view`, `table`, `ephemeral`, or `incremental` (`merge` / `delete+insert` with explicit `unique_key`) based on grain and volume.
-   - Quote mixed-case identifiers consistently on PostgreSQL so `camelCase` columns do not silently fold to lowercase.
+   - Choose `view`, `table`, `ephemeral`, or `incremental` (`merge` / `delete+insert` with explicit `unique_key`) based on grain, adapter (`dbt-postgres` or `dbt-sqlserver` / ODBC 18), and volume.
+   - Quote mixed-case identifiers consistently (`"..."` in PostgreSQL, `[...]` or quoted in T-SQL) so `camelCase` columns do not silently fold or break cross-engine parity.
 4. **Verify before done:**
    - Run `dbt parse`, `dbt compile`, and `dbt test` (or `make dbt-parse` / CI) after the final edit and cite exact observed output. Check for false passes (vacuous tests on empty models/fixtures or skipped schema assertions). If `dbt` or the target database is unavailable, report the gap explicitly instead of claiming a pass.
 
