@@ -4,7 +4,7 @@ DBT ?= $(shell test -x .venv/bin/dbt && echo .venv/bin/dbt || command -v dbt 2>/
 SQLFLUFF ?= $(shell test -x .venv/bin/sqlfluff && echo .venv/bin/sqlfluff || command -v sqlfluff 2>/dev/null)
 SHARED_SKILLS_SYNC ?= ../../../../../scripts/sync_skills.py
 
-.PHONY: lint test dbt-parse sql-lint check sync-skills
+.PHONY: lint test dbt-parse sql-lint slides check sync-skills
 
 lint:
 	@test -x "$(RUFF)" || (echo "ruff not found; install requirements.txt into .venv first" && exit 1)
@@ -22,6 +22,10 @@ dbt-parse:
 sql-lint:
 	@test -x "$(SQLFLUFF)" || (echo "sqlfluff not found; install requirements.txt into .venv first" && exit 1)
 	"$(SQLFLUFF)" lint --config .sqlfluff --ignore-local-config analyses tests/dbt
+
+slides:
+	@command -v npx >/dev/null 2>&1 || (echo "npx/Node.js not found; install Node.js for marp-cli, or open docs/executive/PHASE_0_EXEC_DECK.md in VS Code Marp / Google Slides" && exit 1)
+	npx --yes @marp-team/marp-cli docs/executive/PHASE_0_EXEC_DECK.md --html -o docs/executive/PHASE_0_EXEC_DECK.html
 
 check: lint test
 
