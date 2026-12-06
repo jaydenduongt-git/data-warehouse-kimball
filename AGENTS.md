@@ -12,3 +12,4 @@
 3. **Kimball & SCD Integrity:** Declare atomic grain before measures; never mix header and line grains; join facts to SCD Type 2 dimensions via point-in-time surrogate-key lookups (`validFrom`/`validTo`), never `isCurrent = true`.
 4. **Vietnamese UTF-8 Preservation:** Store and transport Vietnamese text as UTF-8 end to end; never strip diacritics or transliterate display values.
 5. **Live-Proof Completion Gate:** Never claim completion without observed output from `make check` (plus dbt/SQL/DB verification when applicable) after the final edit. Never touch `staging` or `prod` without explicit authorization.
+6. **Mandatory Post-Approval Finish:** Once the user approves changes, autonomously complete implementation, `make check`/tests, commit, and verified reporting end-to-end without stopping halfway.
