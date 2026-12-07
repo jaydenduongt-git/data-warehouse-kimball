@@ -1,13 +1,13 @@
-# PMK Stakeholder Decision Register (Placeholder)
+# PMK Stakeholder Decision Register
 
 > **Rule:** Never silently decide any item below in SQL or Python. Record the approved option and approver before implementing affected `analytics` models.
 
-| ID | Topic | Options to Decide | Impacted Models | Owner | Status |
+| ID | Topic | Approved Option (Phase 1) | Impacted Models | Owner | Status |
 |---|---|---|---|---|---|
-| DEC-001 | Discount & surcharge header-to-line allocation | Proportional by gross line amount vs. net amount vs. separate header line | `factSalesLines` | Finance / BI | Open |
-| DEC-002 | Return-to-invoice linkage | Strict `invoiceId` match vs. fallback customer+product window vs. unlinked flag | `factReturnLines` | Finance / Ops | Open |
-| DEC-003 | Currency & exchange-rate date | VND-only baseline vs. multi-currency transaction + rate-date lookup | `factSalesLines`, `factPurchaseOrderLines` | Finance | Open |
-| DEC-004 | COGS & inventory valuation method | KiotViet snapshot cost vs. weighted average vs. FIFO | `factSalesLines`, `factInventoryDailySnapshot` | Finance / Accounting | Open |
-| DEC-005 | API vs. spreadsheet source precedence | `invoices` API authoritative over `invoices_imports` (and `customers` vs `customers_imports`) + cutoff rules | `stg*`, `int*`, `dimCustomer`, `factSalesLines` | Data Owner / Ops | Open |
-| DEC-006 | Project identity mapping | How KiotViet/Sheets/accounting identifiers map to conformed `dimProject` | `dimProject`, all facts | Finance / PM | Open |
-| DEC-007 | Project reporting eligibility rules | Initial `included` / `excluded` / `review` rules for `projectReportingRules` | `projectReportingRules`, `sem*` | Finance / BI | Open |
+| DEC-001 | Discount & surcharge header-to-line allocation | Proportional by gross line amount (approved by Thinh Duong, 2026-12-07) | `factSalesLines` | Finance / BI | Signed-off |
+| DEC-002 | Return-to-invoice linkage | Strict `invoiceId` match + explicit unlinked flag (approved by Thinh Duong, 2026-12-07) | `factReturnLines` | Finance / Ops | Signed-off |
+| DEC-003 | Currency & exchange-rate date | VND-only baseline for Phase 1 (approved by Thinh Duong, 2026-12-07) | `factSalesLines`, `factPurchaseOrderLines` | Finance | Signed-off |
+| DEC-004 | COGS & inventory valuation method | KiotViet snapshot cost baseline (approved by Thinh Duong, 2026-12-07) | `factSalesLines`, `factInventoryDailySnapshot` | Finance / Accounting | Signed-off |
+| DEC-005 | API vs. spreadsheet source precedence | API authoritative; imports backfill pre-cutoff/missing history only (approved by Thinh Duong, 2026-12-07) | `stg*`, `int*`, `dimCustomer`, `factSalesLines` | Data Owner / Ops | Signed-off |
+| DEC-006 | Project identity mapping | Canonical `dimProject` mapping with explicit `Unassigned` fallback (approved by Thinh Duong, 2026-12-07) | `dimProject`, all facts | Finance / PM | Signed-off |
+| DEC-007 | Project reporting eligibility rules | `included` / `excluded` / `review` rules; semantic views filter `included` only (approved by Thinh Duong, 2026-12-07) | `projectReportingRules`, `sem*` | Finance / BI | Signed-off |
