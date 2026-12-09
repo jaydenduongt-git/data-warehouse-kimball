@@ -148,7 +148,7 @@ The warehouse uses an extensible **Enterprise Bus Matrix** ([enterpriseBusMatrix
 | **BI Consumer** | Queries certified semantic views only | `bi_analytics_reader` (`sem` read-only, PII-masked, `120s` timeout) |
 | **AI Agent / Workspace** | Read-only grounded queries on approved `sem*` views | `ai_analytics_reader` (`sem` read-only, `30s` timeout) |
 
-- **Mandatory Automated Checks:** `unique`, `not_null`, `relationships`, `accepted_values`, `dbt source freshness`, `assertCamelCaseIdentifiers`, quarantine rate (`<= 5%` default gate in `src/pre_run_gate.py`), and source-to-mart financial reconciliation.
+- **Mandatory Automated Checks:** `unique`, `not_null`, `relationships`, `accepted_values`, `dbt source freshness`, `assertCamelCaseIdentifiers`, quarantine rate (`<= 5%` default gate in `src/checkPreRunGate.py`), and source-to-mart financial reconciliation.
 - **Compliance & Privacy:** Sensitive HR, payroll, finance, and PII fields **MUST** be masked or excluded from `sem*` views; legal/regulatory retention questions **MUST** be routed to qualified stakeholders.
 
 ---
@@ -157,7 +157,7 @@ The warehouse uses an extensible **Enterprise Bus Matrix** ([enterpriseBusMatrix
 
 - **Pre-Run & Freshness Gate:** `dbt build` **MUST** be gated by upstream `pmk_dw_preprod` run completion (`check_upstream_run_ready`) and `dbt source freshness`.
 - **RPO / RTO & Backups:** Inherits Cloud SQL PITR (`< 15 min` RPO, `< 30 min` RTO) and Bronze `.jsonl.gz` replayability documented in [DR_AND_SECURITY_RUNBOOK.md](../../../ingestion/pmk_dw_preprod/docs/DR_AND_SECURITY_RUNBOOK.md).
-- **CI/CD Gates:** [ci.yml](../../.github/workflows/ci.yml) runs `ruff`, Python unit/contract tests (`test_naming_and_contracts.py`, `test_pre_run_gate.py`), `dbt deps`, `dbt parse`, and `sqlfluff`.
+- **CI/CD Gates:** [ci.yml](../../.github/workflows/ci.yml) runs `ruff`, Python unit/contract tests (`test_naming_and_contracts.py`, `test_checkPreRunGate.py`), `dbt deps`, `dbt parse`, and `sqlfluff`.
 - **BigQuery Portability:** `analytics` and `sem` models **MUST NOT** use PostgreSQL-only constructs (`DISTINCT ON`, `ILIKE`, `::jsonb`, `->>`), enforced automatically in `tests/unit/test_naming_and_contracts.py`. Physical indexes (`B-tree` / `BRIN`) are deferred until workload baselines are measured.
 
 ---
@@ -174,7 +174,7 @@ The warehouse uses an extensible **Enterprise Bus Matrix** ([enterpriseBusMatrix
 Repository layout is scaffolded in `data-warehouse-kimball/`:
 - `models/staging/pmkDwSources.yml` (20 upstream tables declared; columns marked **VERIFY AGAINST LIVE SCHEMA/SOURCE**).
 - `macros/generate_schema_name.sql` & `macros/camelCaseHelpers.sql`.
-- `sql/rbac_analytics.sql`, `src/config.py`, `src/pre_run_gate.py`.
+- `sql/rbac_analytics.sql`, `src/config.py`, `src/checkPreRunGate.py`.
 - `tests/unit/` (9 unit/contract tests) & `tests/dbt/assertCamelCaseIdentifiers.sql`.
 
 *All `stg*`, `dim*`, and `fact*` SQL models remain unimplemented templates until `analyses/discoverLiveSchema.sql` is run against live `preProd` and `DEC-001`–`DEC-007` are signed off.*

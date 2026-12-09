@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 import unittest
 
-from src.pre_run_gate import check_upstream_run_ready, evaluate_quarantine_rate, list_open_decisions
+from src.checkPreRunGate import check_upstream_run_ready, evaluate_quarantine_rate, list_open_decisions
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 

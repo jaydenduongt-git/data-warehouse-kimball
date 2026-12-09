@@ -37,7 +37,7 @@ size: 16:9
 - **Automated Guards (`make check dbt-parse sql-lint`):**
   - `11/11` unit & contract tests passing (including `test_upstream_sql_covers_declared_sources` & BigQuery portability checks).
   - PostgreSQL `camelCase` identifier check (`assertCamelCaseIdentifiers.sql`) + `dbt parse` (`dbt=1.9.4`).
-- **Pre-Run & Quarantine Gates (`src/pre_run_gate.py`):** Blocks `dbt build` if upstream ingestion or freshness fails, or if quarantine exceeds `5%`.
+- **Pre-Run & Quarantine Gates (`src/checkPreRunGate.py`):** Blocks `dbt build` if upstream ingestion or freshness fails, or if quarantine exceeds `5%`.
 
 ---
 
