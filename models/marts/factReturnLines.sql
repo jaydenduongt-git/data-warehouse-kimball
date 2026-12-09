@@ -1,0 +1,35 @@
+-- DEC-002: Strict invoiceId match + explicit isUnlinkedInvoice flag
+-- DEC-003: VND-only baseline ('VND')
+-- DEC-006: Canonical dimProject with explicit Unassigned fallback
+-- DEC-007: Tagged with reportingStatus from projectReportingRules
+SELECT
+    MD5(r."returnId"::TEXT || '-' || rd."returnDetailId"::TEXT) AS "returnLineSk",
+    r."returnId",
+    r."returnCode",
+    rd."returnDetailId",
+    r."invoiceId",
+    (r."invoiceId" IS NULL) AS "isUnlinkedInvoice",
+    {{ toDateKey('r."eventAt"') }} AS "dateKey",
+    COALESCE(dc."customerSk", MD5('WALKIN')) AS "customerSk",
+    COALESCE(dp."projectSk", MD5('UNASSIGNED')) AS "projectSk",
+    rd."productId",
+    rd."productCode",
+    r."branchId",
+    rd."quantity",
+    rd."unitPrice",
+    rd."returnSubTotal",
+    rd."allocatedReturnDiscount",
+    (rd."returnSubTotal" - rd."allocatedReturnDiscount")::NUMERIC(18, 2) AS "netReturnAmount",
+    'VND'::TEXT AS "currencyCode",
+    COALESCE(pr."reportingStatus", 'included')::TEXT AS "reportingStatus",
+    r."eventAt",
+    CURRENT_TIMESTAMP AS "loadedAt"
+FROM {{ ref('stgReturnDetails') }} AS rd
+INNER JOIN {{ ref('stgReturns') }} AS r
+    ON rd."returnId" = r."returnId"
+LEFT JOIN {{ ref('dimCustomer') }} AS dc
+    ON r."customerCode" = dc."customerCode"
+LEFT JOIN {{ ref('dimProject') }} AS dp
+    ON r."branchId" = dp."branchId"
+LEFT JOIN {{ ref('projectReportingRules') }} AS pr
+    ON COALESCE(dp."projectCode", 'UNASSIGNED') = pr."projectKey"

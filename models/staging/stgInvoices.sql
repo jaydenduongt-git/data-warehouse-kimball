@@ -1,0 +1,45 @@
+WITH "apiInvoices" AS (
+    SELECT
+        'kiotvietApi'::TEXT AS "sourceSystem",
+        i."id"::BIGINT AS "invoiceId",
+        i."code"::TEXT AS "invoiceCode",
+        i."branchId"::INTEGER AS "branchId",
+        i."customerId"::BIGINT AS "customerId",
+        COALESCE(NULLIF(TRIM(i."customerCode"), ''), 'WALKIN') AS "customerCode",
+        COALESCE(i."total", 0)::NUMERIC(18, 2) AS "invoiceTotal",
+        COALESCE(i."discount", 0)::NUMERIC(18, 2) AS "headerDiscount",
+        COALESCE(i."status", 0)::INTEGER AS "statusCode",
+        i."statusValue"::TEXT AS "statusValue",
+        {{ toHcmTimestamptz('i."purchaseDate"') }} AS "eventAt",
+        {{ toHcmTimestamptz('i."updatedDate"') }} AS "updatedAt"
+    FROM {{ source('pmkDwRaw', 'invoices') }} AS i
+    WHERE i."id" IS NOT NULL
+),
+
+"importInvoices" AS (
+    SELECT DISTINCT ON (imp."Mã hóa đơn")
+        'kiotvietImport'::TEXT AS "sourceSystem",
+        -ABS(HASHTEXT(imp."Mã hóa đơn"))::BIGINT AS "invoiceId",
+        imp."Mã hóa đơn"::TEXT AS "invoiceCode",
+        NULL::INTEGER AS "branchId",
+        NULL::BIGINT AS "customerId",
+        COALESCE(NULLIF(TRIM(imp."Mã khách hàng"), ''), 'WALKIN') AS "customerCode",
+        COALESCE(imp."Khách cần trả", 0)::NUMERIC(18, 2) AS "invoiceTotal",
+        COALESCE(imp."Giảm giá hóa đơn", 0)::NUMERIC(18, 2) AS "headerDiscount",
+        1::INTEGER AS "statusCode",
+        imp."Trạng thái"::TEXT AS "statusValue",
+        {{ toHcmTimestamptz('imp."Thời gian"') }} AS "eventAt",
+        {{ toHcmTimestamptz('imp."updatedDate"') }} AS "updatedAt"
+    FROM {{ source('pmkDwRaw', 'invoices_imports') }} AS imp
+    WHERE NULLIF(TRIM(imp."Mã hóa đơn"), '') IS NOT NULL
+      AND NOT EXISTS (
+          SELECT 1
+          FROM "apiInvoices" AS a
+          WHERE a."invoiceCode" = imp."Mã hóa đơn"
+      )
+    ORDER BY imp."Mã hóa đơn", imp."updatedDate" DESC NULLS LAST
+)
+
+SELECT * FROM "apiInvoices"
+UNION ALL
+SELECT * FROM "importInvoices"

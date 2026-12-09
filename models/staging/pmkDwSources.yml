@@ -13,6 +13,8 @@ sources:
         description: KiotViet POS/ERP invoices header table (VERIFY AGAINST LIVE SCHEMA/SOURCE).
       - name: invoiceDetails
         description: KiotViet invoice line items (VERIFY AGAINST LIVE SCHEMA/SOURCE).
+      - name: invoiceOrderSurcharges
+        description: KiotViet invoice-level surcharges (verified in preProd).
       - name: returns
         description: KiotViet customer returns header table (VERIFY AGAINST LIVE SCHEMA/SOURCE).
       - name: returnDetails
@@ -21,6 +23,8 @@ sources:
         description: KiotViet customers master (VERIFY AGAINST LIVE SCHEMA/SOURCE).
       - name: products
         description: KiotViet products master (VERIFY AGAINST LIVE SCHEMA/SOURCE).
+      - name: productInventories
+        description: KiotViet product inventory & cost snapshot per branch (verified in preProd).
       - name: productUnits
         description: KiotViet product UoM conversions (VERIFY AGAINST LIVE SCHEMA/SOURCE).
       - name: productFormulas

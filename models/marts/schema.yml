@@ -1,0 +1,91 @@
+version: 2
+
+seeds:
+  - name: projectReportingRules
+    description: Project reporting eligibility rules (DEC-007).
+    columns:
+      - name: projectKey
+        quote: true
+        tests:
+          - not_null
+          - unique
+      - name: reportingStatus
+        quote: true
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["included", "excluded", "review"]
+
+models:
+  - name: dimCustomer
+    description: Conformed customer dimension (API authoritative + import backfill per DEC-005).
+    columns:
+      - name: customerSk
+        quote: true
+        tests:
+          - not_null
+          - unique
+      - name: customerCode
+        quote: true
+        tests:
+          - not_null
+
+  - name: dimProject
+    description: Canonical project dimension with explicit Unassigned fallback (DEC-006).
+    columns:
+      - name: projectSk
+        quote: true
+        tests:
+          - not_null
+          - unique
+      - name: projectCode
+        quote: true
+        tests:
+          - not_null
+          - unique
+
+  - name: factSalesLines
+    description: Atomic invoice line fact table (DEC-001, DEC-003, DEC-004, DEC-005, DEC-006, DEC-007).
+    columns:
+      - name: salesLineSk
+        quote: true
+        tests:
+          - not_null
+          - unique
+      - name: currencyCode
+        quote: true
+        tests:
+          - accepted_values:
+              values: ["VND"]
+      - name: reportingStatus
+        quote: true
+        tests:
+          - accepted_values:
+              values: ["included", "excluded", "review"]
+
+  - name: factReturnLines
+    description: Atomic customer return line fact table (DEC-002, DEC-003, DEC-006, DEC-007).
+    columns:
+      - name: returnLineSk
+        quote: true
+        tests:
+          - not_null
+          - unique
+      - name: isUnlinkedInvoice
+        quote: true
+        tests:
+          - not_null
+
+  - name: factInventoryDailySnapshot
+    description: Daily inventory & KiotViet snapshot cost fact table (DEC-003, DEC-004).
+    columns:
+      - name: inventorySnapshotSk
+        quote: true
+        tests:
+          - not_null
+          - unique
+      - name: currencyCode
+        quote: true
+        tests:
+          - accepted_values:
+              values: ["VND"]
