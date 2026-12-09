@@ -2,7 +2,7 @@ PYTHON ?= $(shell test -x .venv/bin/python && echo .venv/bin/python || command -
 RUFF ?= $(shell test -x .venv/bin/ruff && echo .venv/bin/ruff || command -v ruff 2>/dev/null || echo ../ingestion/pmk_dw_preprod/.venv/bin/ruff)
 DBT ?= $(shell test -x .venv/bin/dbt && echo .venv/bin/dbt || command -v dbt 2>/dev/null)
 SQLFLUFF ?= $(shell test -x .venv/bin/sqlfluff && echo .venv/bin/sqlfluff || command -v sqlfluff 2>/dev/null)
-SHARED_SKILLS_SYNC ?= ../../../../../scripts/sync_skills.py
+SHARED_SKILLS_SYNC ?= ../../../../../scripts/syncSkills.py
 
 .PHONY: lint test dbt-parse sql-lint slides check sync-skills
 
