@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import tempfile
 import unittest
 
 from src.checkPreRunGate import check_upstream_run_ready, evaluate_quarantine_rate, list_open_decisions
@@ -31,10 +32,12 @@ class PreRunGateTests(unittest.TestCase):
 
     def test_open_decisions_detected_from_register(self) -> None:
         open_ids = list_open_decisions(REPO_ROOT / "docs" / "governance" / "decisionRegister.md")
-        self.assertEqual(
-            open_ids,
-            ["DEC-001", "DEC-002", "DEC-003", "DEC-004", "DEC-005", "DEC-006", "DEC-007"],
-        )
+        self.assertEqual(open_ids, [])
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            reg = Path(tmpdir) / "reg.md"
+            reg.write_text("| DEC-999 | Sample Gate | Data | Owner | 2026-12-09 | Open |\n", encoding="utf-8")
+            self.assertEqual(list_open_decisions(reg), ["DEC-999"])
 
 
 if __name__ == "__main__":
