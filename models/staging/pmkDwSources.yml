@@ -71,3 +71,27 @@ sources:
         description: Branch-to-accounting-company effective-dated mapping (verified in preProd).
       - name: bankAccounts
         description: Bank account master (accountNumber masked in staging; verified in preProd).
+      - name: preOrders
+        description: KiotViet pre-orders header (verified in preProd).
+      - name: preOrderDetails
+        description: KiotViet pre-order line items (verified in preProd).
+      - name: purchaseOrderDetails
+        description: KiotViet purchase order line items (verified in preProd).
+      - name: purchaseOrderDetailTaxes
+        description: KiotViet purchase order line taxes (verified in preProd).
+      - name: factSupplierReturnsDedup
+        description: Deduplicated supplier return lines (verified in preProd).
+      - name: invoicePayments
+        description: KiotViet invoice payment transactions (verified in preProd).
+      - name: returnPayments
+        description: KiotViet return payment transactions (verified in preProd).
+      - name: invoiceDetailTaxes
+        description: KiotViet invoice line taxes (verified in preProd).
+      - name: invoiceDetailCombos
+        description: KiotViet invoice combo components (verified in preProd).
+      - name: returnDetailTaxes
+        description: KiotViet return line taxes (verified in preProd).
+      - name: returnDetailCombos
+        description: KiotViet return combo components (verified in preProd).
+      - name: cashflow
+        description: KiotViet cashflow receipts & disbursements (verified in preProd).

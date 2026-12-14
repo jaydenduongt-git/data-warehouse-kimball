@@ -164,3 +164,67 @@ models:
       - name: crosswalkId
         quote: true
         tests: [not_null, unique]
+
+  - name: factPreOrderLines
+    description: Atomic pre-order line fact table.
+    columns:
+      - name: preOrderLineSk
+        quote: true
+        tests: [not_null, unique]
+      - name: currencyCode
+        quote: true
+        tests:
+          - accepted_values:
+              values: ["VND"]
+
+  - name: factPurchaseOrderLines
+    description: Atomic purchase order line fact table.
+    columns:
+      - name: purchaseOrderLineSk
+        quote: true
+        tests: [not_null, unique]
+      - name: currencyCode
+        quote: true
+        tests:
+          - accepted_values:
+              values: ["VND"]
+
+  - name: factTransferLines
+    description: Atomic inter-branch transfer line fact table.
+    columns:
+      - name: transferLineSk
+        quote: true
+        tests: [not_null, unique]
+
+  - name: factSupplierReturnLines
+    description: Atomic supplier return line fact table.
+    columns:
+      - name: supplierReturnLineSk
+        quote: true
+        tests: [not_null, unique]
+
+  - name: factInvoicePayments
+    description: Invoice payment transactions fact table.
+    columns:
+      - name: invoicePaymentSk
+        quote: true
+        tests: [not_null, unique]
+
+  - name: factReturnPayments
+    description: Customer return payment transactions fact table.
+    columns:
+      - name: returnPaymentSk
+        quote: true
+        tests: [not_null, unique]
+
+  - name: factCashflow
+    description: Cashflow receipts and disbursements fact table.
+    columns:
+      - name: cashflowSk
+        quote: true
+        tests: [not_null, unique]
+      - name: currencyCode
+        quote: true
+        tests:
+          - accepted_values:
+              values: ["VND"]

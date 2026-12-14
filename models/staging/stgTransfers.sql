@@ -1,0 +1,13 @@
+SELECT
+    t."id"::BIGINT AS "transferId",
+    t."code"::TEXT AS "transferCode",
+    t."status"::INTEGER AS "statusCode",
+    {{ toHcmTimestamptz('t."transferredDate"') }} AS "transferredAt",
+    {{ toDateKey('t."transferredDate"') }} AS "transferredDateKey",
+    {{ toHcmTimestamptz('t."receivedDate"') }} AS "receivedAt",
+    t."createdById"::BIGINT AS "createdByUserId",
+    t."fromBranchId"::INTEGER AS "fromBranchId",
+    t."toBranchId"::INTEGER AS "toBranchId",
+    {{ toHcmTimestamptz('t."updatedDate"') }} AS "updatedAt"
+FROM {{ source('pmkDwRaw', 'transfers') }} AS t
+WHERE t."id" IS NOT NULL

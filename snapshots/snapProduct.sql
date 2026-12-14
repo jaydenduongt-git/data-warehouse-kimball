@@ -3,8 +3,8 @@
     config(
         target_schema='snapshots',
         unique_key='"productId"',
-        strategy='check',
-        check_cols=['productName', 'categoryId', 'categoryName', 'basePriceVnd', 'priceVnd', 'isActive'],
+        strategy='timestamp',
+        updated_at='"updatedAt"',
     )
 }}
 

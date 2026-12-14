@@ -3,8 +3,8 @@
     config(
         target_schema='snapshots',
         unique_key='"customerCode"',
-        strategy='check',
-        check_cols=['customerName', 'customerGroupName', 'branchId', 'isCurrent'],
+        strategy='timestamp',
+        updated_at='"updatedAt"',
     )
 }}
 
