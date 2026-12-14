@@ -1,0 +1,25 @@
+SELECT
+    MD5(CONCAT(i."sourceSystem", '|', CAST(i."invoiceId" AS VARCHAR))) AS "invoiceBalanceSk",
+    i."sourceSystem",
+    i."invoiceId",
+    i."invoiceCode",
+    i."eventAt",
+    {{ toDateKey('i."eventAt"') }} AS "eventDateKey",
+    COALESCE(b."branchSk", MD5('-1')) AS "branchSk",
+    COALESCE(i."branchId", -1) AS "branchId",
+    COALESCE(c."customerSk", MD5('WALKIN')) AS "customerSk",
+    i."customerCode",
+    i."statusCode",
+    i."statusValue",
+    i."invoiceTotal",
+    i."totalPayment",
+    i."remainingOwedVnd",
+    i."advanceOverpaidVnd",
+    i."headerDiscount",
+    'VND' AS "currencyCode",
+    i."updatedAt"
+FROM {{ ref('stgInvoices') }} AS i
+LEFT JOIN {{ ref('dimBranch') }} AS b
+    ON b."branchId" = i."branchId"
+LEFT JOIN {{ ref('dimCustomer') }} AS c
+    ON c."customerCode" = i."customerCode"
