@@ -85,8 +85,11 @@ SELECT
     CAST(0 AS NUMERIC(18, 2)) AS "invoiceRevenueVnd",
     CASE WHEN r."isRevenueRecognized" THEN r."netReturnAmount" ELSE CAST(0 AS NUMERIC(18, 2)) END AS "returnAmountVnd",
     CASE WHEN r."isRevenueRecognized" THEN -r."netReturnAmount" ELSE CAST(0 AS NUMERIC(18, 2)) END AS "netSalesVnd",
-    CAST(0 AS NUMERIC(18, 2)) AS "cogsVnd",
-    CASE WHEN r."isRevenueRecognized" THEN -r."netReturnAmount" ELSE CAST(0 AS NUMERIC(18, 2)) END AS "grossMarginVnd",
+    CASE WHEN r."isQuantityRecognized" THEN -r."cogsReversalVnd" ELSE CAST(0 AS NUMERIC(18, 2)) END AS "cogsVnd",
+    (
+        CASE WHEN r."isRevenueRecognized" THEN -r."netReturnAmount" ELSE CAST(0 AS NUMERIC(18, 2)) END
+        - CASE WHEN r."isQuantityRecognized" THEN -r."cogsReversalVnd" ELSE CAST(0 AS NUMERIC(18, 2)) END
+    ) AS "grossMarginVnd",
     r."currencyCode"
 FROM {{ ref('factReturnLines') }} AS r
 LEFT JOIN {{ ref('dimDate') }} AS d ON d."dateKey" = r."dateKey"

@@ -25,6 +25,8 @@ SELECT
     rd."allocatedReturnDiscount",
     (rd."returnSubTotal" - rd."allocatedReturnDiscount")::NUMERIC(18, 2) AS "netReturnAmount",
     'VND'::TEXT AS "currencyCode",
+    COALESCE(pinv."unitCostVnd", 0)::NUMERIC(18, 2) AS "unitCostVnd",
+    ROUND(rd."quantity" * COALESCE(pinv."unitCostVnd", 0), 2)::NUMERIC(18, 2) AS "cogsReversalVnd",
     r."statusCode",
     (r."statusCode" = 1) AS "isRevenueRecognized",
     (r."statusCode" = 1) AS "isQuantityRecognized",
@@ -42,3 +44,6 @@ LEFT JOIN {{ ref('dimProject') }} AS dp
     ON r."branchId" = dp."branchId"
 LEFT JOIN {{ ref('projectReportingRules') }} AS pr
     ON COALESCE(dp."projectCode", 'UNASSIGNED') = pr."projectKey"
+LEFT JOIN {{ ref('stgProductInventories') }} AS pinv
+    ON rd."productId" = pinv."productId"
+   AND r."branchId" = pinv."branchId"

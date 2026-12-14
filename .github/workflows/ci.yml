@@ -47,4 +47,5 @@ jobs:
           test -f profiles.yml || cp profiles.yml.example profiles.yml
           dbt deps --profiles-dir .
           dbt parse --profiles-dir .
+          dbt compile --profiles-dir . --target dev
           sqlfluff lint --config .sqlfluff --ignore-local-config analyses tests/dbt
