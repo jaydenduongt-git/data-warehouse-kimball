@@ -1,39 +1,54 @@
-WITH "baseCustomers" AS (
+WITH "invoiceStats" AS (
     SELECT
-        MD5("customerCode") AS "customerSk",
-        "sourceSystem",
-        "sourceCustomerId",
         "customerCode",
-        "customerName",
-        "customerGroupName",
-        "contactNumber",
-        "taxCode",
-        "branchId",
-        "debtVnd",
-        "customerOwedVnd",
-        "advancePaymentVnd",
-        "debtDays",
-        "totalInvoicedVnd",
-        "totalRevenueVnd",
-        "rewardPoint",
-        "totalPoint",
-        "lastTransactionAt",
-        "isCurrent",
-        "updatedAt",
+        MIN(CASE WHEN "statusCode" <> 2 THEN "eventAt" END) AS "firstInvoiceAt",
+        SUM(CASE WHEN "statusCode" <> 2 THEN 1 ELSE 0 END) AS "validInvoiceCount",
+        SUM(CASE WHEN "statusCode" = 2 THEN 1 ELSE 0 END) AS "nonValidInvoiceCount"
+    FROM {{ ref('stgInvoices') }}
+    GROUP BY "customerCode"
+),
+
+"baseCustomers" AS (
+    SELECT
+        MD5(c."customerCode") AS "customerSk",
+        c."sourceSystem",
+        c."sourceCustomerId",
+        c."customerCode",
+        c."customerName",
+        c."customerGroupName",
+        c."contactNumber",
+        c."taxCode",
+        c."branchId",
+        c."debtVnd",
+        c."customerOwedVnd",
+        c."advancePaymentVnd",
+        c."debtDays",
+        c."totalInvoicedVnd",
+        c."totalRevenueVnd",
+        c."rewardPoint",
+        c."totalPoint",
+        c."lastTransactionAt",
+        inv."firstInvoiceAt",
+        COALESCE(inv."validInvoiceCount", 0) AS "validInvoiceCount",
+        COALESCE(inv."nonValidInvoiceCount", 0) AS "nonValidInvoiceCount",
+        c."isCurrent",
+        c."updatedAt",
         CURRENT_TIMESTAMP AS "loadedAt"
-    FROM {{ ref('stgCustomers') }}
+    FROM {{ ref('stgCustomers') }} AS c
+    LEFT JOIN "invoiceStats" AS inv
+        ON inv."customerCode" = c."customerCode"
 ),
 
 "walkinFallback" AS (
     SELECT
         MD5('WALKIN') AS "customerSk",
-        'system'::TEXT AS "sourceSystem",
-        'WALKIN'::TEXT AS "sourceCustomerId",
-        'WALKIN'::TEXT AS "customerCode",
-        'Walk-in Customer'::TEXT AS "customerName",
-        'Unassigned'::TEXT AS "customerGroupName",
-        NULL::TEXT AS "contactNumber",
-        NULL::TEXT AS "taxCode",
+        'system' AS "sourceSystem",
+        'WALKIN' AS "sourceCustomerId",
+        'WALKIN' AS "customerCode",
+        'Walk-in Customer' AS "customerName",
+        'Unassigned' AS "customerGroupName",
+        CAST(NULL AS VARCHAR) AS "contactNumber",
+        CAST(NULL AS VARCHAR) AS "taxCode",
         CAST(NULL AS INTEGER) AS "branchId",
         CAST(0 AS NUMERIC(18, 2)) AS "debtVnd",
         CAST(0 AS NUMERIC(18, 2)) AS "customerOwedVnd",
@@ -44,9 +59,15 @@ WITH "baseCustomers" AS (
         CAST(0 AS NUMERIC(18, 2)) AS "rewardPoint",
         CAST(0 AS NUMERIC(18, 2)) AS "totalPoint",
         CAST(NULL AS TIMESTAMPTZ) AS "lastTransactionAt",
+        inv."firstInvoiceAt",
+        COALESCE(inv."validInvoiceCount", 0) AS "validInvoiceCount",
+        COALESCE(inv."nonValidInvoiceCount", 0) AS "nonValidInvoiceCount",
         TRUE AS "isCurrent",
         CURRENT_TIMESTAMP AS "updatedAt",
         CURRENT_TIMESTAMP AS "loadedAt"
+    FROM (SELECT 1) AS dummy
+    LEFT JOIN "invoiceStats" AS inv
+        ON inv."customerCode" = 'WALKIN'
     WHERE NOT EXISTS (
         SELECT 1 FROM "baseCustomers" AS b WHERE b."customerCode" = 'WALKIN'
     )

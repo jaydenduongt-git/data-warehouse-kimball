@@ -15,6 +15,9 @@ SELECT
     c."rewardPoint",
     c."totalPoint",
     c."lastTransactionAt",
+    c."firstInvoiceAt",
+    c."validInvoiceCount",
+    c."nonValidInvoiceCount",
     c."isCurrent",
     c."updatedAt"
 FROM {{ ref('dimCustomer') }} AS c
