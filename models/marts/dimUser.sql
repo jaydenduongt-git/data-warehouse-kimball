@@ -6,8 +6,8 @@ WITH "baseUsers" AS (
         "displayName",
         "retailerId",
         "maskedPhone",
-        "updatedAt",
-        CURRENT_TIMESTAMP AS "loadedAt"
+        "updatedDate",
+        CURRENT_TIMESTAMP AS "loadedDate"
     FROM {{ ref('stgUsers') }}
 ),
 
@@ -19,8 +19,8 @@ WITH "baseUsers" AS (
         CAST('Unknown User' AS VARCHAR) AS "displayName",
         CAST(NULL AS INTEGER) AS "retailerId",
         CAST(NULL AS VARCHAR) AS "maskedPhone",
-        CURRENT_TIMESTAMP AS "updatedAt",
-        CURRENT_TIMESTAMP AS "loadedAt"
+        CURRENT_TIMESTAMP AS "updatedDate",
+        CURRENT_TIMESTAMP AS "loadedDate"
     WHERE NOT EXISTS (
         SELECT 1 FROM "baseUsers" AS u WHERE u."userId" = -1
     )

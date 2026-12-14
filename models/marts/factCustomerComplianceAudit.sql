@@ -2,11 +2,11 @@ WITH "numbered" AS (
     SELECT
         a.*,
         ROW_NUMBER() OVER (
-            ORDER BY a."purchaseAt" NULLS LAST, a."customerCode", a."invoiceCode", a."refreshedAt"
+            ORDER BY a."purchaseDate" NULLS LAST, a."customerCode", a."invoiceCode", a."refreshedDate"
         ) AS "auditSeq",
         ROW_NUMBER() OVER (
-            PARTITION BY COALESCE(a."branchName", ''), COALESCE(a."customerCode", ''), COALESCE(a."invoiceCode", ''), COALESCE(CAST(a."purchaseAt" AS VARCHAR), '')
-            ORDER BY a."refreshedAt" DESC NULLS LAST
+            PARTITION BY COALESCE(a."branchName", ''), COALESCE(a."customerCode", ''), COALESCE(a."invoiceCode", ''), COALESCE(CAST(a."purchaseDate" AS VARCHAR), '')
+            ORDER BY a."refreshedDate" DESC NULLS LAST
         ) AS "dupSeq"
     FROM {{ ref('stgCustomerComplianceAudit') }} AS a
 )
@@ -16,20 +16,20 @@ SELECT
         COALESCE("branchName", ''), '|',
         COALESCE("customerCode", ''), '|',
         COALESCE("invoiceCode", ''), '|',
-        COALESCE(CAST("purchaseAt" AS VARCHAR), ''), '|',
+        COALESCE(CAST("purchaseDate" AS VARCHAR), ''), '|',
         CAST("dupSeq" AS VARCHAR)
     )) AS "complianceAuditSk",
     "auditSeq",
     "branchName",
     "customerCode",
     "invoiceCode",
-    "purchaseAt",
+    "purchaseDate",
     "purchaseDateKey",
     "auditGroup",
     "customerType",
     "customerCreatedBy",
-    "customerCreatedAt",
-    "customerModifiedAt",
+    "customerCreatedDate",
+    "customerModifiedDate",
     "defaultPriceBook",
     "invoicePriceBook",
     "invoiceSalesChannel",
@@ -45,5 +45,5 @@ SELECT
     "topSalesChannel",
     "topSalesChannelPct",
     "salesChannelUsageDetail",
-    "refreshedAt"
+    "refreshedDate"
 FROM "numbered"

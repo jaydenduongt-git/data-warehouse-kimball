@@ -4,5 +4,5 @@ SELECT
     "cohortLabel",
     "startDate",
     "endDate",
-    "updatedAt"
+    "updatedDate"
 FROM {{ ref('stgComplianceCohortConfig') }}

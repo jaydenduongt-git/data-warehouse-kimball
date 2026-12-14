@@ -3,7 +3,7 @@ SELECT
     rp."paymentId",
     rp."returnId",
     rp."paymentCode",
-    rp."transAt",
+    rp."transDate",
     rp."transDateKey",
     COALESCE(ba."bankAccountSk", MD5('-1')) AS "bankAccountSk",
     rp."bankAccountId",
@@ -12,7 +12,7 @@ SELECT
     rp."statusLabel",
     rp."amountVnd",
     'VND' AS "currencyCode",
-    rp."updatedAt"
+    rp."updatedDate"
 FROM {{ ref('stgReturnPayments') }} AS rp
 LEFT JOIN {{ ref('dimBankAccount') }} AS ba
     ON ba."bankAccountId" = rp."bankAccountId"

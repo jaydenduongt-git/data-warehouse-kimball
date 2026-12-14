@@ -9,5 +9,5 @@ SELECT
     "subTotalVnd",
     "taxAmountVnd",
     'VND' AS "currencyCode",
-    "updatedAt"
+    "updatedDate"
 FROM {{ ref('stgInvoiceDetailCombos') }}

@@ -1,6 +1,6 @@
 SELECT
     f."supplierReturnLineSk",
-    f."returnDate",
+    f."returnCalendarDate",
     f."returnDateKey",
     d."yearMonth",
     f."returnCode",

@@ -3,7 +3,7 @@ WITH "combinedSuppliers" AS (
         "supplierCode",
         "supplierName",
         "supplierId",
-        "updatedAt"
+        "updatedDate"
     FROM {{ ref('stgPurchaseOrders') }}
     WHERE "supplierCode" IS NOT NULL
 
@@ -13,7 +13,7 @@ WITH "combinedSuppliers" AS (
         "supplierCode",
         "supplierName",
         CAST(NULL AS BIGINT) AS "supplierId",
-        "updatedAt"
+        "updatedDate"
     FROM {{ ref('stgSupplierReturns') }}
     WHERE "supplierCode" IS NOT NULL
 ),
@@ -23,10 +23,10 @@ WITH "combinedSuppliers" AS (
         "supplierCode",
         "supplierName",
         "supplierId",
-        "updatedAt",
+        "updatedDate",
         ROW_NUMBER() OVER (
             PARTITION BY "supplierCode"
-            ORDER BY "supplierId" DESC NULLS LAST, "updatedAt" DESC NULLS LAST
+            ORDER BY "supplierId" DESC NULLS LAST, "updatedDate" DESC NULLS LAST
         ) AS "rn"
     FROM "combinedSuppliers"
 )
@@ -36,8 +36,8 @@ SELECT
     "supplierCode",
     COALESCE(NULLIF(TRIM("supplierName"), ''), "supplierCode") AS "supplierName",
     "supplierId",
-    "updatedAt",
-    CURRENT_TIMESTAMP AS "loadedAt"
+    "updatedDate",
+    CURRENT_TIMESTAMP AS "loadedDate"
 FROM "ranked"
 WHERE "rn" = 1
 
@@ -48,8 +48,8 @@ SELECT
     'UNKNOWN' AS "supplierCode",
     'Unknown Supplier' AS "supplierName",
     CAST(NULL AS BIGINT) AS "supplierId",
-    CAST(NULL AS TIMESTAMPTZ) AS "updatedAt",
-    CURRENT_TIMESTAMP AS "loadedAt"
+    CAST(NULL AS TIMESTAMPTZ) AS "updatedDate",
+    CURRENT_TIMESTAMP AS "loadedDate"
 WHERE NOT EXISTS (
     SELECT 1 FROM "ranked" WHERE "supplierCode" = 'UNKNOWN'
 )

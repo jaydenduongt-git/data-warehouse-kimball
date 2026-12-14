@@ -1,9 +1,9 @@
 SELECT
     f."supplierReturnSk",
-    f."returnDate",
+    f."returnCalendarDate",
     f."returnDateKey",
     d."yearMonth",
-    f."returnAt",
+    f."returnDate",
     f."returnCode",
     f."branchName",
     f."supplierCode",

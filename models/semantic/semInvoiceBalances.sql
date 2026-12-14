@@ -3,7 +3,7 @@ SELECT
     f."sourceSystem",
     f."invoiceId",
     f."invoiceCode",
-    f."eventAt",
+    f."eventDate",
     f."eventDateKey",
     d."fullDate" AS "invoiceDate",
     d."yearMonth",

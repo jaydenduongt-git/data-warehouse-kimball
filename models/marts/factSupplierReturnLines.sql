@@ -3,16 +3,16 @@ WITH "numbered" AS (
         sr.*,
         ROW_NUMBER() OVER (
             PARTITION BY sr."returnCode", sr."productCode"
-            ORDER BY sr."returnAt" DESC NULLS LAST, sr."lineTotalVnd" DESC
+            ORDER BY sr."returnDate" DESC NULLS LAST, sr."lineTotalVnd" DESC
         ) AS "lineSeq"
     FROM {{ ref('stgSupplierReturns') }} AS sr
 )
 
 SELECT
     MD5(CONCAT(n."returnCode", '|', n."productCode", '|', CAST(n."lineSeq" AS VARCHAR))) AS "supplierReturnLineSk",
-    n."returnDate",
+    n."returnCalendarDate",
     n."returnDateKey",
-    n."returnAt",
+    n."returnDate",
     n."returnCode",
     COALESCE(b."branchSk", MD5('-1')) AS "branchSk",
     n."branchName",
@@ -29,7 +29,7 @@ SELECT
     n."statusLabel",
     n."statusRaw",
     'VND' AS "currencyCode",
-    n."updatedAt"
+    n."updatedDate"
 FROM "numbered" AS n
 LEFT JOIN {{ ref('dimBranch') }} AS b
     ON LOWER(TRIM(b."branchName")) = LOWER(TRIM(n."branchName"))

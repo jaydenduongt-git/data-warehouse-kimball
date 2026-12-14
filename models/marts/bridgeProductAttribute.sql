@@ -3,5 +3,5 @@ SELECT
     "productId",
     "attributeName",
     "attributeValue",
-    "updatedAt"
+    "updatedDate"
 FROM {{ ref('stgProductAttributes') }}

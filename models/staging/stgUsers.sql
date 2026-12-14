@@ -8,6 +8,6 @@ SELECT
         THEN '***' || RIGHT(TRIM(u."mobilePhone"), 4)
         ELSE NULL
     END AS "maskedPhone",
-    {{ toHcmTimestamptz('COALESCE(u."updated_at", u."createdDate")') }} AS "updatedAt"
+    {{ toHcmTimestamptz('COALESCE(u."updated_at", u."createdDate")') }} AS "updatedDate"
 FROM {{ source('pmkDwRaw', 'users') }} AS u
 WHERE u."id" IS NOT NULL

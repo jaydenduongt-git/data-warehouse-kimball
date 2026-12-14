@@ -5,5 +5,5 @@ SELECT DISTINCT
     "companyName",
     "maskedTaxCode",
     "isActive",
-    CURRENT_TIMESTAMP AS "loadedAt"
+    CURRENT_TIMESTAMP AS "loadedDate"
 FROM {{ ref('stgAcctCompanies') }}

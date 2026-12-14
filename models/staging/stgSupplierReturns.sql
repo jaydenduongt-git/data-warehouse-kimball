@@ -11,9 +11,9 @@ WITH "dedup" AS (
 )
 
 SELECT
-    sr."Thời gian"::DATE AS "returnDate",
+    sr."Thời gian"::DATE AS "returnCalendarDate",
     (TO_CHAR(sr."Thời gian", 'YYYYMMDD'))::INTEGER AS "returnDateKey",
-    {{ toHcmTimestamptz('sr."Thời gian"') }} AS "returnAt",
+    {{ toHcmTimestamptz('sr."Thời gian"') }} AS "returnDate",
     TRIM(sr."Chi nhánh")::TEXT AS "branchName",
     TRIM(sr."Mã trả hàng nhập")::TEXT AS "returnCode",
     TRIM(sr."Mã nhà cung cấp")::TEXT AS "supplierCode",
@@ -32,6 +32,6 @@ SELECT
     COALESCE(sr."Thành tiền", 0)::NUMERIC(18, 2) AS "lineTotalVnd",
     UPPER(TRIM(sr."Trạng thái"))::TEXT AS "statusLabel",
     sr."Trạng thái"::TEXT AS "statusRaw",
-    {{ toHcmTimestamptz('COALESCE(sr."updatedDate", sr."Ngày tải file")') }} AS "updatedAt"
+    {{ toHcmTimestamptz('COALESCE(sr."updatedDate", sr."Ngày tải file")') }} AS "updatedDate"
 FROM "dedup" AS sr
 WHERE sr."rn" = 1

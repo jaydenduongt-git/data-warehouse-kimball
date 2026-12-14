@@ -31,8 +31,8 @@ WITH "apiCustomers" AS (
             SUBSTRING(c."googleMapLink" FROM '@-?\d+\.\d+,(-?\d+\.\d+)')
         )::NUMERIC(10, 7) AS "lon",
         c."customerCreatedBy"::TEXT AS "customerCreatedBy",
-        {{ toHcmTimestamptz('c."customerCreatedDate"') }} AS "customerCreatedAt",
-        {{ toHcmTimestamptz('c."customerModifiedDate"') }} AS "customerModifiedAt",
+        {{ toHcmTimestamptz('c."customerCreatedDate"') }} AS "customerCreatedDate",
+        {{ toHcmTimestamptz('c."customerModifiedDate"') }} AS "customerModifiedDate",
         {{ maskTail('c."contactNumber"') }} AS "maskedPhone",
         {{ maskTail('c."email"') }} AS "maskedEmail",
         {{ maskTail('c."taxCode"') }} AS "maskedTaxCode",
@@ -46,11 +46,11 @@ WITH "apiCustomers" AS (
         COALESCE(c."totalRevenue", 0)::NUMERIC(18, 2) AS "totalRevenueVnd",
         COALESCE(c."rewardPoint", 0)::NUMERIC(18, 2) AS "rewardPoint",
         COALESCE(c."totalPoint", 0)::NUMERIC(18, 2) AS "totalPoint",
-        {{ toHcmTimestamptz('c."lastTransactionDate"') }} AS "lastTransactionAt",
+        {{ toHcmTimestamptz('c."lastTransactionDate"') }} AS "lastTransactionDate",
         {{ toHcmTimestamptz('c."validFrom"') }} AS "validFrom",
         {{ toHcmTimestamptz('c."validTo"') }} AS "validTo",
         COALESCE(c."isCurrent", TRUE) AS "isCurrent",
-        {{ toHcmTimestamptz('c."updatedDate"') }} AS "updatedAt",
+        {{ toHcmTimestamptz('c."updatedDate"') }} AS "updatedDate",
         ROW_NUMBER() OVER (
             PARTITION BY c."customerId"
             ORDER BY COALESCE(c."isCurrent", FALSE) DESC, c."updatedDate" DESC NULLS LAST, c."skCustomer" DESC NULLS LAST
@@ -77,8 +77,8 @@ WITH "apiCustomers" AS (
         CASE WHEN "lat" BETWEEN -90 AND 90 THEN "lat" ELSE NULL END AS "lat",
         CASE WHEN "lon" BETWEEN -180 AND 180 THEN "lon" ELSE NULL END AS "lon",
         "customerCreatedBy",
-        "customerCreatedAt",
-        "customerModifiedAt",
+        "customerCreatedDate",
+        "customerModifiedDate",
         "maskedPhone",
         "maskedEmail",
         "maskedTaxCode",
@@ -92,11 +92,11 @@ WITH "apiCustomers" AS (
         "totalRevenueVnd",
         "rewardPoint",
         "totalPoint",
-        "lastTransactionAt",
+        "lastTransactionDate",
         "validFrom",
         "validTo",
         "isCurrent",
-        "updatedAt"
+        "updatedDate"
     FROM "apiCustomers"
     WHERE "rn" = 1
 ),
@@ -123,8 +123,8 @@ WITH "apiCustomers" AS (
         NULL::NUMERIC(10, 7) AS "lat",
         NULL::NUMERIC(10, 7) AS "lon",
         ci."Người tạo"::TEXT AS "customerCreatedBy",
-        {{ toHcmTimestamptz('NULLIF(TRIM(ci."Ngày tạo"), \'\')::TIMESTAMP') }} AS "customerCreatedAt",
-        NULL::TIMESTAMPTZ AS "customerModifiedAt",
+        {{ toHcmTimestamptz('NULLIF(TRIM(ci."Ngày tạo"), \'\')::TIMESTAMP') }} AS "customerCreatedDate",
+        NULL::TIMESTAMPTZ AS "customerModifiedDate",
         {{ maskTail('ci."Điện thoại"') }} AS "maskedPhone",
         {{ maskTail('ci."Email"') }} AS "maskedEmail",
         {{ maskTail('ci."MST (xuất HĐ)"') }} AS "maskedTaxCode",
@@ -138,11 +138,11 @@ WITH "apiCustomers" AS (
         COALESCE(ci."Tổng bán trừ trả hàng", 0)::NUMERIC(18, 2) AS "totalRevenueVnd",
         COALESCE(ci."Điểm hiện tại", 0)::NUMERIC(18, 2) AS "rewardPoint",
         COALESCE(ci."Tổng điểm", 0)::NUMERIC(18, 2) AS "totalPoint",
-        {{ toHcmTimestamptz('NULLIF(TRIM(ci."Ngày giao dịch cuối"), \'\')::TIMESTAMP') }} AS "lastTransactionAt",
+        {{ toHcmTimestamptz('NULLIF(TRIM(ci."Ngày giao dịch cuối"), \'\')::TIMESTAMP') }} AS "lastTransactionDate",
         {{ toHcmTimestamptz('ci."Ngày tải file"') }} AS "validFrom",
         NULL::TIMESTAMPTZ AS "validTo",
         TRUE AS "isCurrent",
-        {{ toHcmTimestamptz('ci."Ngày tải file"') }} AS "updatedAt"
+        {{ toHcmTimestamptz('ci."Ngày tải file"') }} AS "updatedDate"
     FROM {{ source('pmkDwRaw', 'customers_imports') }} AS ci
     WHERE NULLIF(TRIM(ci."Mã khách hàng"), '') IS NOT NULL
       AND NOT EXISTS (

@@ -7,7 +7,7 @@ SELECT
     COALESCE(rd."price", 0)::NUMERIC(18, 2) AS "unitPrice",
     COALESCE(rd."subTotal", 0)::NUMERIC(18, 2) AS "returnSubTotal",
     COALESCE(rd."AllocationDiscount", 0)::NUMERIC(18, 2) AS "allocatedReturnDiscount",
-    {{ toHcmTimestamptz('rd."updatedDate"') }} AS "updatedAt"
+    {{ toHcmTimestamptz('rd."updatedDate"') }} AS "updatedDate"
 FROM {{ source('pmkDwRaw', 'returnDetails') }} AS rd
 WHERE rd."id" IS NOT NULL
   AND rd."returnId" IS NOT NULL

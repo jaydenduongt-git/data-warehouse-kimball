@@ -10,7 +10,7 @@ SELECT
     pw."mappingStatus",
     pw."matchMethod",
     pw."isCurrent",
-    pw."updatedAt"
+    pw."updatedDate"
 FROM {{ ref('stgAcctProductCrosswalk') }} AS pw
 INNER JOIN {{ ref('dimProduct') }} AS p
     ON p."productCode" = pw."kiotProductCode"

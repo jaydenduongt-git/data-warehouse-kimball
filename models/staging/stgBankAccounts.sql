@@ -9,6 +9,6 @@ SELECT
     ba."accountType"::TEXT AS "accountType",
     ba."description"::TEXT AS "description",
     ba."retailerId"::BIGINT AS "retailerId",
-    {{ toHcmTimestamptz('COALESCE(ba."modifiedDate", ba."updatedDate", ba."createdDate")') }} AS "updatedAt"
+    {{ toHcmTimestamptz('COALESCE(ba."modifiedDate", ba."updatedDate", ba."createdDate")') }} AS "updatedDate"
 FROM {{ source('pmkDwRaw', 'bankAccounts') }} AS ba
 WHERE ba."id" IS NOT NULL

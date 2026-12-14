@@ -15,7 +15,7 @@ SELECT
     d."deliveryLengthCm",
     d."deliveryWidthCm",
     d."deliveryHeightCm",
-    d."updatedAt"
+    d."updatedDate"
 FROM {{ ref('stgInvoiceDelivery') }} AS d
 LEFT JOIN {{ ref('dimBranch') }} AS b
     ON b."branchId" = d."branchId"

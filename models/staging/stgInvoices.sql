@@ -18,8 +18,8 @@ WITH "apiInvoices" AS (
         i."description"::TEXT AS "description",
         COALESCE(i."status", 0)::INTEGER AS "statusCode",
         i."statusValue"::TEXT AS "statusValue",
-        {{ toHcmTimestamptz('i."purchaseDate"') }} AS "eventAt",
-        {{ toHcmTimestamptz('i."updatedDate"') }} AS "updatedAt"
+        {{ toHcmTimestamptz('i."purchaseDate"') }} AS "eventDate",
+        {{ toHcmTimestamptz('i."updatedDate"') }} AS "updatedDate"
     FROM {{ source('pmkDwRaw', 'invoices') }} AS i
     WHERE i."id" IS NOT NULL
 ),
@@ -44,8 +44,8 @@ WITH "apiInvoices" AS (
         NULL::TEXT AS "description",
         1::INTEGER AS "statusCode",
         imp."Trạng thái"::TEXT AS "statusValue",
-        {{ toHcmTimestamptz('imp."Thời gian"') }} AS "eventAt",
-        {{ toHcmTimestamptz('imp."updatedDate"') }} AS "updatedAt"
+        {{ toHcmTimestamptz('imp."Thời gian"') }} AS "eventDate",
+        {{ toHcmTimestamptz('imp."updatedDate"') }} AS "updatedDate"
     FROM {{ source('pmkDwRaw', 'invoices_imports') }} AS imp
     WHERE NULLIF(TRIM(imp."Mã hóa đơn"), '') IS NOT NULL
       AND NOT EXISTS (

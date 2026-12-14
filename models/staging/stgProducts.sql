@@ -25,10 +25,10 @@ WITH "rankedProducts" AS (
         p."taxType"::TEXT AS "taxType",
         p."minQuantity"::NUMERIC(18, 4) AS "minQuantity",
         p."maxQuantity"::NUMERIC(18, 4) AS "maxQuantity",
-        {{ toHcmTimestamptz('p."effective_date"') }} AS "effectiveAt",
-        {{ toHcmTimestamptz('p."expiration_date"') }} AS "expirationAt",
+        {{ toHcmTimestamptz('p."effective_date"') }} AS "effectiveDate",
+        {{ toHcmTimestamptz('p."expiration_date"') }} AS "expirationDate",
         COALESCE(p."is_current", TRUE) AS "isCurrent",
-        {{ toHcmTimestamptz('COALESCE(p."modifiedDate", p."updatedDate", p."createdDate")') }} AS "updatedAt",
+        {{ toHcmTimestamptz('COALESCE(p."modifiedDate", p."updatedDate", p."createdDate")') }} AS "updatedDate",
         ROW_NUMBER() OVER (
             PARTITION BY p."id"
             ORDER BY COALESCE(p."is_current", FALSE) DESC, p."updatedDate" DESC NULLS LAST, p."product_sk" DESC
@@ -65,9 +65,9 @@ SELECT
     "taxType",
     "minQuantity",
     "maxQuantity",
-    "effectiveAt",
-    "expirationAt",
+    "effectiveDate",
+    "expirationDate",
     "isCurrent",
-    "updatedAt"
+    "updatedDate"
 FROM "rankedProducts"
 WHERE "rn" = 1

@@ -6,5 +6,5 @@ SELECT
     "taxId",
     "detailTaxVnd",
     'VND' AS "currencyCode",
-    "updatedAt"
+    "updatedDate"
 FROM {{ ref('stgPurchaseOrderDetailTaxes') }}

@@ -10,7 +10,7 @@ SELECT
     COALESCE(r."returnDiscount", 0)::NUMERIC(18, 2) AS "returnDiscount",
     COALESCE(r."returnFee", 0)::NUMERIC(18, 2) AS "returnFee",
     COALESCE(r."status", 0)::INTEGER AS "statusCode",
-    {{ toHcmTimestamptz('r."returnDate"') }} AS "eventAt",
-    {{ toHcmTimestamptz('r."updatedDate"') }} AS "updatedAt"
+    {{ toHcmTimestamptz('r."returnDate"') }} AS "eventDate",
+    {{ toHcmTimestamptz('r."updatedDate"') }} AS "updatedDate"
 FROM {{ source('pmkDwRaw', 'returns') }} AS r
 WHERE r."id" IS NOT NULL

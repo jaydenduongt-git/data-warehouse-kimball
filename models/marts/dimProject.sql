@@ -6,7 +6,7 @@ WITH "branchProjects" AS (
         COALESCE(NULLIF(TRIM(b."branchName"), ''), 'Branch ' || b."branchId"::TEXT) AS "projectName",
         b."branchId" AS "branchId",
         FALSE AS "isUnassigned",
-        CURRENT_TIMESTAMP AS "loadedAt"
+        CURRENT_TIMESTAMP AS "loadedDate"
     FROM {{ ref('stgBranches') }} AS b
 ),
 
@@ -17,7 +17,7 @@ WITH "branchProjects" AS (
         'Unassigned'::TEXT AS "projectName",
         NULL::INTEGER AS "branchId",
         TRUE AS "isUnassigned",
-        CURRENT_TIMESTAMP AS "loadedAt"
+        CURRENT_TIMESTAMP AS "loadedDate"
 )
 
 SELECT * FROM "branchProjects"

@@ -1,7 +1,7 @@
 SELECT
     cf."id"::BIGINT AS "cashflowId",
     cf."code"::TEXT AS "cashflowCode",
-    {{ toHcmTimestamptz('cf."transDate"') }} AS "transAt",
+    {{ toHcmTimestamptz('cf."transDate"') }} AS "transDate",
     {{ toDateKey('cf."transDate"') }} AS "transDateKey",
     cf."branchId"::INTEGER AS "branchId",
     cf."userId"::BIGINT AS "userId",
@@ -16,6 +16,6 @@ SELECT
     cf."status"::INTEGER AS "statusCode",
     cf."statusValue"::TEXT AS "statusLabel",
     COALESCE(cf."usedForFinancialReporting", TRUE) AS "usedForFinancialReporting",
-    {{ toHcmTimestamptz('cf."updatedDate"') }} AS "updatedAt"
+    {{ toHcmTimestamptz('cf."updatedDate"') }} AS "updatedDate"
 FROM {{ source('pmkDwRaw', 'cashflow') }} AS cf
 WHERE cf."id" IS NOT NULL

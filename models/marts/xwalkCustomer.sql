@@ -11,7 +11,7 @@ SELECT
     cw."mappingStatus",
     cw."matchMethod",
     cw."isCurrent",
-    cw."updatedAt"
+    cw."updatedDate"
 FROM {{ ref('stgAcctCustomerCrosswalk') }} AS cw
 INNER JOIN {{ ref('dimCustomer') }} AS c
     ON c."customerCode" = cw."kiotCustomerCode"

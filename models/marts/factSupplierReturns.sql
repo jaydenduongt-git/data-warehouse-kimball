@@ -3,16 +3,16 @@ WITH "rankedHeaders" AS (
         sr.*,
         ROW_NUMBER() OVER (
             PARTITION BY sr."returnCode"
-            ORDER BY sr."returnAt" DESC NULLS LAST, sr."updatedAt" DESC NULLS LAST
+            ORDER BY sr."returnDate" DESC NULLS LAST, sr."updatedDate" DESC NULLS LAST
         ) AS "rn"
     FROM {{ ref('stgSupplierReturns') }} AS sr
 )
 
 SELECT
     MD5(h."returnCode") AS "supplierReturnSk",
-    h."returnDate",
+    h."returnCalendarDate",
     h."returnDateKey",
-    h."returnAt",
+    h."returnDate",
     h."returnCode",
     COALESCE(b."branchSk", MD5('-1')) AS "branchSk",
     h."branchName",
@@ -27,7 +27,7 @@ SELECT
     h."statusLabel",
     h."statusRaw",
     'VND' AS "currencyCode",
-    h."updatedAt"
+    h."updatedDate"
 FROM "rankedHeaders" AS h
 LEFT JOIN {{ ref('dimBranch') }} AS b
     ON LOWER(TRIM(b."branchName")) = LOWER(TRIM(h."branchName"))

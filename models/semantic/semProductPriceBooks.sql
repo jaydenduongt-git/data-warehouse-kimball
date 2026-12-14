@@ -7,8 +7,8 @@ SELECT
     p."productName",
     p."categoryName",
     f."isActive",
-    f."startAt",
-    f."endAt",
+    f."startDate",
+    f."endDate",
     f."priceVnd",
     f."currencyCode"
 FROM {{ ref('factProductPriceBooks') }} AS f

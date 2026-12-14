@@ -14,7 +14,7 @@ SELECT
     kv."kiotvietCompanyName"::TEXT AS "kiotvietCompanyName",
     bcm."effectiveFrom"::DATE AS "effectiveFrom",
     bcm."effectiveTo"::DATE AS "effectiveTo",
-    {{ toHcmTimestamptz('COALESCE(bcm."createdAt", c."createdDate")') }} AS "createdAt"
+    {{ toHcmTimestamptz('COALESCE(bcm."createdAt", c."createdDate")') }} AS "createdDate"
 FROM {{ source('pmkDwRaw', 'acctCompany') }} AS c
 LEFT JOIN {{ source('pmkDwRaw', 'acctBranchCompanyMap') }} AS bcm
     ON bcm."companyId" = c."companyId"

@@ -7,6 +7,6 @@ SELECT
     COALESCE(c."price", 0)::NUMERIC(18, 2) AS "unitPriceVnd",
     COALESCE(c."subTotal", 0)::NUMERIC(18, 2) AS "subTotalVnd",
     COALESCE(c."taxAmount", 0)::NUMERIC(18, 2) AS "taxAmountVnd",
-    {{ toHcmTimestamptz('COALESCE(c."updatedDate", c."createdDate")') }} AS "updatedAt"
+    {{ toHcmTimestamptz('COALESCE(c."updatedDate", c."createdDate")') }} AS "updatedDate"
 FROM {{ source('pmkDwRaw', 'invoiceDetailCombos') }} AS c
 WHERE c."id" IS NOT NULL

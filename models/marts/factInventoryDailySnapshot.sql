@@ -2,11 +2,11 @@
 -- DEC-004: KiotViet snapshot cost baseline (productInventories.cost)
 SELECT
     MD5(
-        {{ toDateKey('pi."snapshotAt"') }}::TEXT
+        {{ toDateKey('pi."snapshotDate"') }}::TEXT
         || '-' || pi."branchId"::TEXT
         || '-' || pi."productId"::TEXT
     ) AS "inventorySnapshotSk",
-    {{ toDateKey('pi."snapshotAt"') }} AS "snapshotDateKey",
+    {{ toDateKey('pi."snapshotDate"') }} AS "snapshotDateKey",
     pi."productId",
     pi."branchId",
     pi."onHandQty",
@@ -17,6 +17,6 @@ SELECT
     pi."unitCostVnd",
     ROUND(pi."onHandQty" * pi."unitCostVnd", 2)::NUMERIC(18, 2) AS "inventoryValueVnd",
     'VND'::TEXT AS "currencyCode",
-    pi."snapshotAt",
-    CURRENT_TIMESTAMP AS "loadedAt"
+    pi."snapshotDate",
+    CURRENT_TIMESTAMP AS "loadedDate"
 FROM {{ ref('stgProductInventories') }} AS pi

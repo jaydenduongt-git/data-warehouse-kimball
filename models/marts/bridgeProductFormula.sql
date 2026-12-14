@@ -7,5 +7,5 @@ SELECT
     "materialPriceVnd",
     "basePriceVnd",
     "priceVnd",
-    "updatedAt"
+    "updatedDate"
 FROM {{ ref('stgProductFormulas') }}

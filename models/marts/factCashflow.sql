@@ -2,7 +2,7 @@ SELECT
     MD5(CAST(cf."cashflowId" AS VARCHAR)) AS "cashflowSk",
     cf."cashflowId",
     cf."cashflowCode",
-    cf."transAt",
+    cf."transDate",
     cf."transDateKey",
     COALESCE(b."branchSk", MD5('-1')) AS "branchSk",
     COALESCE(cf."branchId", -1) AS "branchId",
@@ -19,7 +19,7 @@ SELECT
     cf."statusLabel",
     cf."usedForFinancialReporting",
     'VND' AS "currencyCode",
-    cf."updatedAt"
+    cf."updatedDate"
 FROM {{ ref('stgCashflow') }} AS cf
 LEFT JOIN {{ ref('dimBranch') }} AS b
     ON b."branchId" = cf."branchId"

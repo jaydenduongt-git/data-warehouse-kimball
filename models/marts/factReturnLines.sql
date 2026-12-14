@@ -9,7 +9,7 @@ SELECT
     rd."returnDetailId",
     r."invoiceId",
     (r."invoiceId" IS NULL OR inv."invoiceId" IS NULL) AS "isUnlinkedInvoice",
-    {{ toDateKey('r."eventAt"') }} AS "dateKey",
+    {{ toDateKey('r."eventDate"') }} AS "dateKey",
     COALESCE(dc."customerSk", CASE WHEN r."customerCode" = 'WALKIN' THEN MD5('WALKIN') ELSE MD5('-1') END) AS "customerSk",
     COALESCE(dp."projectSk", MD5('UNASSIGNED')) AS "projectSk",
     rd."productId",
@@ -29,8 +29,8 @@ SELECT
     (r."statusCode" = 1) AS "isRevenueRecognized",
     (r."statusCode" = 1) AS "isQuantityRecognized",
     COALESCE(pr."reportingStatus", 'included')::TEXT AS "reportingStatus",
-    r."eventAt",
-    CURRENT_TIMESTAMP AS "loadedAt"
+    r."eventDate",
+    CURRENT_TIMESTAMP AS "loadedDate"
 FROM {{ ref('stgReturnDetails') }} AS rd
 INNER JOIN {{ ref('stgReturns') }} AS r
     ON rd."returnId" = r."returnId"

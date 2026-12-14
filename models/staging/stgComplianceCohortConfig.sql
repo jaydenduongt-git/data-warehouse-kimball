@@ -3,6 +3,6 @@ SELECT
     c."label"::TEXT AS "cohortLabel",
     c."startDate"::DATE AS "startDate",
     c."endDate"::DATE AS "endDate",
-    {{ toHcmTimestamptz('c."updatedAt"') }} AS "updatedAt"
+    {{ toHcmTimestamptz('c."updatedAt"') }} AS "updatedDate"
 FROM {{ source('pmkDwRaw', 'complianceCohortConfig') }} AS c
 WHERE c."cohortKey" IS NOT NULL

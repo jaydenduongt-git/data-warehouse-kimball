@@ -4,12 +4,12 @@ WITH "rankedPriceBooks" AS (
         pb."name"::TEXT AS "priceBookName",
         COALESCE(pb."isActive", TRUE) AS "isActive",
         COALESCE(pb."isGlobal", FALSE) AS "isGlobal",
-        {{ toHcmTimestamptz('pb."startDate"') }} AS "startAt",
-        {{ toHcmTimestamptz('pb."endDate"') }} AS "endAt",
+        {{ toHcmTimestamptz('pb."startDate"') }} AS "startDate",
+        {{ toHcmTimestamptz('pb."endDate"') }} AS "endDate",
         COALESCE(pb."forAllCusGroup", FALSE) AS "forAllCusGroup",
         COALESCE(pb."forAllUser", FALSE) AS "forAllUser",
         COALESCE(pb."isCurrent", TRUE) AS "isCurrent",
-        {{ toHcmTimestamptz('pb."updatedDate"') }} AS "updatedAt",
+        {{ toHcmTimestamptz('pb."updatedDate"') }} AS "updatedDate",
         ROW_NUMBER() OVER (
             PARTITION BY pb."priceBookId"
             ORDER BY COALESCE(pb."isCurrent", FALSE) DESC, pb."updatedDate" DESC NULLS LAST, pb."skPricebook" DESC
@@ -23,11 +23,11 @@ SELECT
     "priceBookName",
     "isActive",
     "isGlobal",
-    "startAt",
-    "endAt",
+    "startDate",
+    "endDate",
     "forAllCusGroup",
     "forAllUser",
     "isCurrent",
-    "updatedAt"
+    "updatedDate"
 FROM "rankedPriceBooks"
 WHERE "rn" = 1

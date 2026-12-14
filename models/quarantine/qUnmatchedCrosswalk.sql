@@ -5,7 +5,7 @@ SELECT
     cw."kiotCustomerCode" AS "sourceCode",
     cw."fastCustomerCode" AS "targetCode",
     'Unmatched kiotCustomerCode in dimCustomer' AS "rejectReason",
-    cw."updatedAt"
+    cw."updatedDate"
 FROM {{ ref('stgAcctCustomerCrosswalk') }} AS cw
 LEFT JOIN {{ ref('dimCustomer') }} AS c
     ON c."customerCode" = cw."kiotCustomerCode"
@@ -21,7 +21,7 @@ SELECT
     pw."kiotProductCode" AS "sourceCode",
     pw."fastProductCode" AS "targetCode",
     'Unmatched kiotProductCode in dimProduct' AS "rejectReason",
-    pw."updatedAt"
+    pw."updatedDate"
 FROM {{ ref('stgAcctProductCrosswalk') }} AS pw
 LEFT JOIN {{ ref('dimProduct') }} AS p
     ON p."productCode" = pw."kiotProductCode"

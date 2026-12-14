@@ -15,8 +15,8 @@ WITH "salesLineAgg" AS (
         i."invoiceId",
         i."invoiceCode",
         i."sourceSystem",
-        {{ toDateKey('i."eventAt"') }} AS "dateKey",
-        i."eventAt",
+        {{ toDateKey('i."eventDate"') }} AS "dateKey",
+        i."eventDate",
         COALESCE(b."branchSk", MD5('-1')) AS "branchSk",
         COALESCE(i."branchId", -1) AS "branchId",
         COALESCE(dp."projectSk", MD5('UNASSIGNED')) AS "projectSk",
@@ -44,7 +44,7 @@ WITH "salesLineAgg" AS (
             AND dc."customerSk" IS NOT NULL
             AND COALESCE(i."customerCode", 'WALKIN') NOT IN ('WALKIN', 'UNKNOWN')
         ) AS "isQualifyingLifecycleOrder",
-        i."updatedAt"
+        i."updatedDate"
     FROM {{ ref('stgInvoices') }} AS i
     LEFT JOIN "salesLineAgg" AS sla
         ON sla."invoiceId" = i."invoiceId"
@@ -65,18 +65,18 @@ WITH "salesLineAgg" AS (
             WHEN bo."isQualifyingLifecycleOrder"
             THEN ROW_NUMBER() OVER (
                 PARTITION BY bo."customerSk", bo."isQualifyingLifecycleOrder"
-                ORDER BY bo."eventAt", bo."invoiceId"
+                ORDER BY bo."eventDate", bo."invoiceId"
             )
             ELSE NULL
         END AS "customerOrderSeq",
         CASE
             WHEN bo."isQualifyingLifecycleOrder"
-            THEN LAG(bo."eventAt") OVER (
+            THEN LAG(bo."eventDate") OVER (
                 PARTITION BY bo."customerSk", bo."isQualifyingLifecycleOrder"
-                ORDER BY bo."eventAt", bo."invoiceId"
+                ORDER BY bo."eventDate", bo."invoiceId"
             )
             ELSE NULL
-        END AS "prevOrderAt",
+        END AS "prevOrderDate",
         MAX(CASE WHEN bo."isPreApiImport" THEN 1 ELSE 0 END) OVER (
             PARTITION BY bo."customerSk"
         ) AS "hasPreApiHistoryFlag"
@@ -89,7 +89,7 @@ SELECT
     "invoiceCode",
     "sourceSystem",
     "dateKey",
-    "eventAt",
+    "eventDate",
     "branchSk",
     "branchId",
     "projectSk",
@@ -114,13 +114,13 @@ SELECT
     "advanceOverpaidVnd",
     "isQualifyingLifecycleOrder",
     "customerOrderSeq",
-    "prevOrderAt",
+    "prevOrderDate",
     CASE
-        WHEN "prevOrderAt" IS NOT NULL
-        THEN CAST(FLOOR(EXTRACT(EPOCH FROM ("eventAt" - "prevOrderAt")) / 86400.0) AS INTEGER)
+        WHEN "prevOrderDate" IS NOT NULL
+        THEN CAST(FLOOR(EXTRACT(EPOCH FROM ("eventDate" - "prevOrderDate")) / 86400.0) AS INTEGER)
         ELSE NULL
     END AS "daysSincePrevOrder",
     ("customerOrderSeq" = 1) AS "isFirstOrder",
     (COALESCE("customerOrderSeq", 0) >= 2) AS "isRepeatOrder",
-    "updatedAt"
+    "updatedDate"
 FROM "sequenced"

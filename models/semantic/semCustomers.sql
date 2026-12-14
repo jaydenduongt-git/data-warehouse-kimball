@@ -15,8 +15,8 @@ SELECT
     c."lat",
     c."lon",
     c."customerCreatedBy",
-    c."customerCreatedAt",
-    c."customerModifiedAt",
+    c."customerCreatedDate",
+    c."customerModifiedDate",
     c."maskedPhone",
     c."maskedEmail",
     c."maskedTaxCode",
@@ -30,12 +30,12 @@ SELECT
     c."totalRevenueVnd",
     c."rewardPoint",
     c."totalPoint",
-    c."lastTransactionAt",
-    c."firstInvoiceAt",
+    c."lastTransactionDate",
+    c."firstInvoiceDate",
     c."validInvoiceCount",
     c."nonValidInvoiceCount",
     c."isCurrent",
-    c."updatedAt"
+    c."updatedDate"
 FROM {{ ref('dimCustomer') }} AS c
 LEFT JOIN {{ ref('dimBranch') }} AS b
     ON b."branchId" = c."branchId"

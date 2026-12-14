@@ -6,7 +6,7 @@ SELECT
     o."dateKey",
     d."fullDate" AS "orderDate",
     d."yearMonth",
-    o."eventAt",
+    o."eventDate",
     b."branchName",
     u."displayName" AS "soldByName",
     o."saleChannelName",

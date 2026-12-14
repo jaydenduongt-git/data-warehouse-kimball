@@ -9,6 +9,6 @@ SELECT
     pw."mappingStatus"::TEXT AS "mappingStatus",
     pw."matchMethod"::TEXT AS "matchMethod",
     COALESCE(pw."isCurrent", TRUE) AS "isCurrent",
-    {{ toHcmTimestamptz('COALESCE(pw."updatedAt", pw."createdAt")') }} AS "updatedAt"
+    {{ toHcmTimestamptz('COALESCE(pw."updatedAt", pw."createdAt")') }} AS "updatedDate"
 FROM {{ source('pmkDwRaw', 'acctProductCrosswalk') }} AS pw
 WHERE pw."crosswalkId" IS NOT NULL

@@ -9,7 +9,7 @@ SELECT
     pod."batchId"::BIGINT AS "batchId",
     pod."batchName"::TEXT AS "batchName",
     pod."expireDate"::DATE AS "expireDate",
-    {{ toHcmTimestamptz('COALESCE(pod."updatedDate", pod."createdDate")') }} AS "updatedAt"
+    {{ toHcmTimestamptz('COALESCE(pod."updatedDate", pod."createdDate")') }} AS "updatedDate"
 FROM {{ source('pmkDwRaw', 'purchaseOrderDetails') }} AS pod
 WHERE pod."detailId" IS NOT NULL
   AND pod."purchaseOrderId" IS NOT NULL

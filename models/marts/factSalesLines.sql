@@ -40,7 +40,7 @@ WITH "invoiceGrossTotals" AS (
         COALESCE(s."totalSurcharge", 0)::NUMERIC(18, 2) AS "headerSurcharge",
         COALESCE(gt."invoiceGrossTotal", 0)::NUMERIC(18, 2) AS "invoiceGrossTotal",
         COALESCE(inv."unitCostVnd", 0)::NUMERIC(18, 2) AS "unitCostVnd",
-        i."eventAt"
+        i."eventDate"
     FROM {{ ref('stgInvoiceDetails') }} AS d
     INNER JOIN {{ ref('stgInvoices') }} AS i
         ON d."invoiceId" = i."invoiceId"
@@ -97,7 +97,7 @@ SELECT
     lb."invoiceId",
     lb."invoiceCode",
     lb."detailId",
-    {{ toDateKey('lb."eventAt"') }} AS "dateKey",
+    {{ toDateKey('lb."eventDate"') }} AS "dateKey",
     COALESCE(dc."customerSk", CASE WHEN lb."customerCode" = 'WALKIN' THEN MD5('WALKIN') ELSE MD5('-1') END) AS "customerSk",
     COALESCE(dp."projectSk", MD5('UNASSIGNED')) AS "projectSk",
     lb."productId",
@@ -130,8 +130,8 @@ SELECT
     (lb."statusCode" = 1) AS "isQuantityRecognized",
     COALESCE(pr."reportingStatus", 'included')::TEXT AS "reportingStatus",
     lb."sourceSystem",
-    lb."eventAt",
-    CURRENT_TIMESTAMP AS "loadedAt"
+    lb."eventDate",
+    CURRENT_TIMESTAMP AS "loadedDate"
 FROM "allocatedHeader" AS lb
 LEFT JOIN {{ ref('dimCustomer') }} AS dc
     ON lb."customerCode" = dc."customerCode"

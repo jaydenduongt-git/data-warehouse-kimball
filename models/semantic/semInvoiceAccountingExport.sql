@@ -6,7 +6,7 @@ WITH "branchCompany" AS (
         "companyName",
         "effectiveFrom",
         "effectiveTo",
-        "createdAt"
+        "createdDate"
     FROM {{ ref('stgAcctCompanies') }}
     WHERE "branchId" IS NOT NULL
       AND "isActive" = TRUE
@@ -17,7 +17,7 @@ WITH "branchCompany" AS (
         s."salesLineSk",
         s."invoiceId",
         s."invoiceCode",
-        s."eventAt",
+        s."eventDate",
         s."dateKey",
         s."branchId",
         s."customerSk",
@@ -29,7 +29,7 @@ WITH "branchCompany" AS (
         bc."companyName",
         ROW_NUMBER() OVER (
             PARTITION BY s."salesLineSk"
-            ORDER BY bc."effectiveFrom" DESC NULLS LAST, bc."createdAt" DESC NULLS LAST, bc."companyId" DESC
+            ORDER BY bc."effectiveFrom" DESC NULLS LAST, bc."createdDate" DESC NULLS LAST, bc."companyId" DESC
         ) AS "bcRn"
     FROM {{ ref('factSalesLines') }} AS s
     LEFT JOIN {{ ref('dimDate') }} AS d ON d."dateKey" = s."dateKey"
@@ -49,7 +49,7 @@ WITH "branchCompany" AS (
         "fastCustomerName",
         ROW_NUMBER() OVER (
             PARTITION BY "companyCode", "kiotCustomerCode"
-            ORDER BY "updatedAt" DESC, "crosswalkId" DESC
+            ORDER BY "updatedDate" DESC, "crosswalkId" DESC
         ) AS "rn"
     FROM {{ ref('xwalkCustomer') }}
     WHERE "mappingStatus" IN ('manually_confirmed', 'approved', 'matched')
@@ -63,7 +63,7 @@ WITH "branchCompany" AS (
         "fastProductName",
         ROW_NUMBER() OVER (
             PARTITION BY "companyCode", "kiotProductCode"
-            ORDER BY "updatedAt" DESC, "crosswalkId" DESC
+            ORDER BY "updatedDate" DESC, "crosswalkId" DESC
         ) AS "rn"
     FROM {{ ref('xwalkProduct') }}
     WHERE "mappingStatus" IN ('manually_confirmed', 'approved', 'matched')
@@ -73,7 +73,7 @@ SELECT
     s."salesLineSk",
     s."invoiceId",
     s."invoiceCode",
-    s."eventAt",
+    s."eventDate",
     s."invoiceDate",
     b."branchName",
     s."companyCode",

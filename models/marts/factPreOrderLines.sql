@@ -3,7 +3,7 @@ SELECT
     d."preOrderId",
     d."preOrderDetailId",
     h."preOrderCode",
-    h."orderAt",
+    h."orderDate",
     h."orderDateKey",
     COALESCE(b."branchSk", MD5('-1')) AS "branchSk",
     COALESCE(h."branchId", -1) AS "branchId",
@@ -20,7 +20,7 @@ SELECT
     d."discountVnd",
     d."subTotalVnd",
     'VND' AS "currencyCode",
-    d."updatedAt"
+    d."updatedDate"
 FROM {{ ref('stgPreOrderDetails') }} AS d
 INNER JOIN {{ ref('stgPreOrders') }} AS h
     ON h."preOrderId" = d."preOrderId"

@@ -10,5 +10,5 @@ SELECT
     f."unitCostVnd",
     f."inventoryValueVnd",
     f."currencyCode",
-    f."snapshotAt"
+    f."snapshotDate"
 FROM {{ ref('factInventoryDailySnapshot') }} AS f

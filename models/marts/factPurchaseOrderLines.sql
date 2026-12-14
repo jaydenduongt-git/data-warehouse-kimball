@@ -3,7 +3,7 @@ SELECT
     d."purchaseOrderId",
     d."purchaseOrderDetailId",
     h."purchaseOrderCode",
-    h."purchaseAt",
+    h."purchaseDate",
     h."purchaseDateKey",
     COALESCE(b."branchSk", MD5('-1')) AS "branchSk",
     COALESCE(h."branchId", -1) AS "branchId",
@@ -21,7 +21,7 @@ SELECT
     d."unitPriceVnd",
     d."grossLineVnd",
     'VND' AS "currencyCode",
-    d."updatedAt"
+    d."updatedDate"
 FROM {{ ref('stgPurchaseOrderDetails') }} AS d
 INNER JOIN {{ ref('stgPurchaseOrders') }} AS h
     ON h."purchaseOrderId" = d."purchaseOrderId"

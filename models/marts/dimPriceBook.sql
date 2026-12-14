@@ -4,11 +4,11 @@ SELECT
     "priceBookName",
     "isActive",
     "isGlobal",
-    "startAt",
-    "endAt",
+    "startDate",
+    "endDate",
     "forAllCusGroup",
     "forAllUser",
     "isCurrent",
-    "updatedAt",
-    CURRENT_TIMESTAMP AS "loadedAt"
+    "updatedDate",
+    CURRENT_TIMESTAMP AS "loadedDate"
 FROM {{ ref('stgPriceBooks') }}

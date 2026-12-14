@@ -10,5 +10,5 @@ SELECT
     "taxRate",
     "subTotalAfterTaxVnd",
     'VND' AS "currencyCode",
-    "updatedAt"
+    "updatedDate"
 FROM {{ ref('stgInvoiceDetailTaxes') }}

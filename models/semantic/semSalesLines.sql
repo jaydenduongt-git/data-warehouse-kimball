@@ -23,7 +23,7 @@ SELECT
     f."currencyCode",
     f."statusCode",
     f."sourceSystem",
-    f."eventAt"
+    f."eventDate"
 FROM {{ ref('factSalesLines') }} AS f
 LEFT JOIN {{ ref('dimProject') }} AS p
     ON f."projectSk" = p."projectSk"

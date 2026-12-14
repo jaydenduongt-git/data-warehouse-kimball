@@ -13,7 +13,7 @@ SELECT
     (i."invoiceDelivery"->>'length')::NUMERIC(12, 2) AS "deliveryLengthCm",
     (i."invoiceDelivery"->>'width')::NUMERIC(12, 2) AS "deliveryWidthCm",
     (i."invoiceDelivery"->>'height')::NUMERIC(12, 2) AS "deliveryHeightCm",
-    {{ toHcmTimestamptz('i."updatedDate"') }} AS "updatedAt"
+    {{ toHcmTimestamptz('i."updatedDate"') }} AS "updatedDate"
 FROM {{ source('pmkDwRaw', 'invoices') }} AS i
 WHERE i."id" IS NOT NULL
   AND i."invoiceDelivery" IS NOT NULL

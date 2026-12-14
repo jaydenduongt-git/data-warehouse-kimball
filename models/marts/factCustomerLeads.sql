@@ -1,7 +1,7 @@
 WITH "firstOrders" AS (
     SELECT
         "customerCode",
-        MIN("eventAt") AS "firstQualifyingOrderAt"
+        MIN("eventDate") AS "firstQualifyingOrderDate"
     FROM {{ ref('factCustomerOrders') }}
     WHERE "isQualifyingLifecycleOrder" = TRUE
     GROUP BY "customerCode"
@@ -12,11 +12,11 @@ SELECT
         COALESCE(l."leadSource", ''), '|',
         COALESCE(l."customerCode", ''), '|',
         COALESCE(l."maskedPhone", ''), '|',
-        COALESCE(CAST(l."receivedAt" AS VARCHAR), ''), '|',
+        COALESCE(CAST(l."receivedDate" AS VARCHAR), ''), '|',
         CAST(l."leadSeq" AS VARCHAR)
     )) AS "leadSk",
     l."leadSeq",
-    l."receivedAt",
+    l."receivedDate",
     l."receivedDateKey",
     l."leadSource",
     l."leadName",
@@ -24,38 +24,38 @@ SELECT
     c."customerSk",
     (c."customerSk" IS NOT NULL) AS "isCustomerMatched",
     l."isConverted" AS "isRawConverted",
-    fo."firstQualifyingOrderAt",
+    fo."firstQualifyingOrderDate",
     (
         c."customerSk" IS NOT NULL
-        AND l."receivedAt" IS NOT NULL
-        AND fo."firstQualifyingOrderAt" IS NOT NULL
-        AND fo."firstQualifyingOrderAt" >= l."receivedAt"
+        AND l."receivedDate" IS NOT NULL
+        AND fo."firstQualifyingOrderDate" IS NOT NULL
+        AND fo."firstQualifyingOrderDate" >= l."receivedDate"
     ) AS "isVerifiedConverted",
     CASE
-        WHEN c."customerSk" IS NOT NULL AND fo."firstQualifyingOrderAt" IS NOT NULL AND l."receivedAt" IS NOT NULL AND fo."firstQualifyingOrderAt" >= l."receivedAt"
-        THEN CAST(FLOOR(EXTRACT(EPOCH FROM (fo."firstQualifyingOrderAt" - l."receivedAt")) / 86400.0) AS INTEGER)
+        WHEN c."customerSk" IS NOT NULL AND fo."firstQualifyingOrderDate" IS NOT NULL AND l."receivedDate" IS NOT NULL AND fo."firstQualifyingOrderDate" >= l."receivedDate"
+        THEN CAST(FLOOR(EXTRACT(EPOCH FROM (fo."firstQualifyingOrderDate" - l."receivedDate")) / 86400.0) AS INTEGER)
         ELSE NULL
     END AS "daysToFirstOrder",
     (
         c."customerSk" IS NOT NULL
-        AND fo."firstQualifyingOrderAt" IS NOT NULL
-        AND l."receivedAt" IS NOT NULL
-        AND fo."firstQualifyingOrderAt" >= l."receivedAt"
-        AND fo."firstQualifyingOrderAt" <= l."receivedAt" + INTERVAL '30 days'
+        AND fo."firstQualifyingOrderDate" IS NOT NULL
+        AND l."receivedDate" IS NOT NULL
+        AND fo."firstQualifyingOrderDate" >= l."receivedDate"
+        AND fo."firstQualifyingOrderDate" <= l."receivedDate" + INTERVAL '30 days'
     ) AS "isConverted30d",
     (
         c."customerSk" IS NOT NULL
-        AND fo."firstQualifyingOrderAt" IS NOT NULL
-        AND l."receivedAt" IS NOT NULL
-        AND fo."firstQualifyingOrderAt" >= l."receivedAt"
-        AND fo."firstQualifyingOrderAt" <= l."receivedAt" + INTERVAL '60 days'
+        AND fo."firstQualifyingOrderDate" IS NOT NULL
+        AND l."receivedDate" IS NOT NULL
+        AND fo."firstQualifyingOrderDate" >= l."receivedDate"
+        AND fo."firstQualifyingOrderDate" <= l."receivedDate" + INTERVAL '60 days'
     ) AS "isConverted60d",
     (
         c."customerSk" IS NOT NULL
-        AND fo."firstQualifyingOrderAt" IS NOT NULL
-        AND l."receivedAt" IS NOT NULL
-        AND fo."firstQualifyingOrderAt" >= l."receivedAt"
-        AND fo."firstQualifyingOrderAt" <= l."receivedAt" + INTERVAL '90 days'
+        AND fo."firstQualifyingOrderDate" IS NOT NULL
+        AND l."receivedDate" IS NOT NULL
+        AND fo."firstQualifyingOrderDate" >= l."receivedDate"
+        AND fo."firstQualifyingOrderDate" <= l."receivedDate" + INTERVAL '90 days'
     ) AS "isConverted90d",
     l."maskedPhone",
     l."region",
@@ -65,10 +65,10 @@ SELECT
     l."convertedBranchName",
     l."zaloRep",
     l."branchRep",
-    l."branchTransferAt",
-    l."order1At",
-    l."order2At",
-    l."order3At",
+    l."branchTransferDate",
+    l."order1Date",
+    l."order2Date",
+    l."order3Date",
     l."order1ValueVnd",
     l."order2ValueVnd",
     l."order3ValueVnd",
@@ -78,13 +78,13 @@ SELECT
     l."serviceRating",
     l."nextAction",
     l."nonConversionReason",
-    l."nextFollowUpAt",
-    l."afterSalesAt",
-    l."lastLeadUpdateAt",
+    l."nextFollowUpDate",
+    l."afterSalesDate",
+    l."lastLeadUpdateDate",
     l."snapshotMonth",
-    l."monthEndSnapshotAt",
+    l."monthEndSnapshotDate",
     'VND' AS "currencyCode",
-    l."updatedAt"
+    l."updatedDate"
 FROM {{ ref('stgCustomerLeadsAll') }} AS l
 LEFT JOIN {{ ref('dimCustomer') }} AS c
     ON c."customerCode" = l."customerCode"

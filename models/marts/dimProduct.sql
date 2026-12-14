@@ -26,11 +26,11 @@ WITH "baseProducts" AS (
         "taxType",
         "minQuantity",
         "maxQuantity",
-        "effectiveAt",
-        "expirationAt",
+        "effectiveDate",
+        "expirationDate",
         "isCurrent",
-        "updatedAt",
-        CURRENT_TIMESTAMP AS "loadedAt"
+        "updatedDate",
+        CURRENT_TIMESTAMP AS "loadedDate"
     FROM {{ ref('stgProducts') }}
 ),
 
@@ -62,11 +62,11 @@ WITH "baseProducts" AS (
         CAST(NULL AS VARCHAR) AS "taxType",
         CAST(NULL AS NUMERIC(18, 4)) AS "minQuantity",
         CAST(NULL AS NUMERIC(18, 4)) AS "maxQuantity",
-        CAST(NULL AS TIMESTAMPTZ) AS "effectiveAt",
-        CAST(NULL AS TIMESTAMPTZ) AS "expirationAt",
+        CAST(NULL AS TIMESTAMPTZ) AS "effectiveDate",
+        CAST(NULL AS TIMESTAMPTZ) AS "expirationDate",
         TRUE AS "isCurrent",
-        CURRENT_TIMESTAMP AS "updatedAt",
-        CURRENT_TIMESTAMP AS "loadedAt"
+        CURRENT_TIMESTAMP AS "updatedDate",
+        CURRENT_TIMESTAMP AS "loadedDate"
     WHERE NOT EXISTS (
         SELECT 1 FROM "baseProducts" AS p WHERE p."productId" = -1
     )

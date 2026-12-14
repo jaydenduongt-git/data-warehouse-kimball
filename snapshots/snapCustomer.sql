@@ -4,7 +4,7 @@
         target_schema='snapshots',
         unique_key='"customerCode"',
         strategy='timestamp',
-        updated_at='"updatedAt"',
+        updated_at='"updatedDate"',
     )
 }}
 
@@ -15,7 +15,7 @@ SELECT
     "customerGroupName",
     "branchId",
     "isCurrent",
-    "updatedAt"
+    "updatedDate"
 FROM {{ ref('stgCustomers') }}
 
 {% endsnapshot %}

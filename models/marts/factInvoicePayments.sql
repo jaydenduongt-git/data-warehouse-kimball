@@ -3,7 +3,7 @@ SELECT
     ip."paymentId",
     ip."invoiceId",
     ip."paymentCode",
-    ip."transAt",
+    ip."transDate",
     ip."transDateKey",
     COALESCE(ba."bankAccountSk", MD5('-1')) AS "bankAccountSk",
     ip."bankAccountId",
@@ -12,7 +12,7 @@ SELECT
     ip."statusLabel",
     ip."amountVnd",
     'VND' AS "currencyCode",
-    ip."updatedAt"
+    ip."updatedDate"
 FROM {{ ref('stgInvoicePayments') }} AS ip
 LEFT JOIN {{ ref('dimBankAccount') }} AS ba
     ON ba."bankAccountId" = ip."bankAccountId"

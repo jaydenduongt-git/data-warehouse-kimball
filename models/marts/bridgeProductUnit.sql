@@ -8,5 +8,5 @@ SELECT
     "conversionValue",
     "basePriceVnd",
     "priceVnd",
-    "updatedAt"
+    "updatedDate"
 FROM {{ ref('stgProductUnits') }}

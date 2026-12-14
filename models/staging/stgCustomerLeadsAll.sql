@@ -2,7 +2,7 @@ SELECT
     ROW_NUMBER() OVER (
         ORDER BY l."ngày__tiếp_nhận" NULLS LAST, l."nguồn_lead", l."tên_lead", l."updateddate"
     ) AS "leadSeq",
-    {{ toHcmTimestamptz('l."ngày__tiếp_nhận"') }} AS "receivedAt",
+    {{ toHcmTimestamptz('l."ngày__tiếp_nhận"') }} AS "receivedDate",
     {{ toDateKey('l."ngày__tiếp_nhận"') }} AS "receivedDateKey",
     NULLIF(TRIM(l."nguồn_lead"), '')::TEXT AS "leadSource",
     NULLIF(TRIM(l."tên_lead"), '')::TEXT AS "leadName",
@@ -17,10 +17,10 @@ SELECT
     NULLIF(TRIM(l."chi_nhánh_chuyển_đổi"), '')::TEXT AS "convertedBranchName",
     NULLIF(TRIM(l."nv_kết_nối_zalo"), '')::TEXT AS "zaloRep",
     NULLIF(TRIM(l."nv_chi_nhánh_tiếp_nhận"), '')::TEXT AS "branchRep",
-    {{ toHcmTimestamptz('l."ngày_chuyển_chi_nhánh"') }} AS "branchTransferAt",
-    {{ toHcmTimestamptz('l."ngày_ra_đơn_1"') }} AS "order1At",
-    {{ toHcmTimestamptz('l."ngày_ra_đơn_2"') }} AS "order2At",
-    {{ toHcmTimestamptz('l."ngày_ra_đơn_3"') }} AS "order3At",
+    {{ toHcmTimestamptz('l."ngày_chuyển_chi_nhánh"') }} AS "branchTransferDate",
+    {{ toHcmTimestamptz('l."ngày_ra_đơn_1"') }} AS "order1Date",
+    {{ toHcmTimestamptz('l."ngày_ra_đơn_2"') }} AS "order2Date",
+    {{ toHcmTimestamptz('l."ngày_ra_đơn_3"') }} AS "order3Date",
     COALESCE(l."giá_trị_đơn_1", 0)::NUMERIC(18, 2) AS "order1ValueVnd",
     COALESCE(l."giá_trị_đơn_2", 0)::NUMERIC(18, 2) AS "order2ValueVnd",
     COALESCE(l."giá_trị_đơn_3", 0)::NUMERIC(18, 2) AS "order3ValueVnd",
@@ -35,18 +35,18 @@ SELECT
         WHEN TRIM(COALESCE(l."ngày_follow_tiếp_theo", '')) ~ '^\d{4}-\d{2}-\d{2}'
         THEN {{ toHcmTimestamptz('TRIM(l."ngày_follow_tiếp_theo")::TIMESTAMP') }}
         ELSE NULL
-    END AS "nextFollowUpAt",
+    END AS "nextFollowUpDate",
     CASE
         WHEN TRIM(COALESCE(l."ngày_hậu_mãi", '')) ~ '^\d{4}-\d{2}-\d{2}'
         THEN {{ toHcmTimestamptz('TRIM(l."ngày_hậu_mãi")::TIMESTAMP') }}
         ELSE NULL
-    END AS "afterSalesAt",
+    END AS "afterSalesDate",
     CASE
         WHEN TRIM(COALESCE(l."ngày_cập_nhật_cuối", '')) ~ '^\d{4}-\d{2}-\d{2}'
         THEN {{ toHcmTimestamptz('TRIM(l."ngày_cập_nhật_cuối")::TIMESTAMP') }}
         ELSE NULL
-    END AS "lastLeadUpdateAt",
+    END AS "lastLeadUpdateDate",
     l."snapshot_month"::TEXT AS "snapshotMonth",
-    {{ toHcmTimestamptz('l."month_end_snapshot"') }} AS "monthEndSnapshotAt",
-    {{ toHcmTimestamptz('l."updateddate"') }} AS "updatedAt"
+    {{ toHcmTimestamptz('l."month_end_snapshot"') }} AS "monthEndSnapshotDate",
+    {{ toHcmTimestamptz('l."updateddate"') }} AS "updatedDate"
 FROM {{ source('pmkDwRaw', 'customerLeadsImport') }} AS l

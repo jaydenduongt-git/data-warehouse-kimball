@@ -4,7 +4,7 @@
         target_schema='snapshots',
         unique_key='"productId"',
         strategy='timestamp',
-        updated_at='"updatedAt"',
+        updated_at='"updatedDate"',
     )
 }}
 
@@ -17,7 +17,7 @@ SELECT
     "basePriceVnd",
     "priceVnd",
     "isActive",
-    "updatedAt"
+    "updatedDate"
 FROM {{ ref('stgProducts') }}
 
 {% endsnapshot %}

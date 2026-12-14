@@ -6,9 +6,9 @@ SELECT
     h."statusCode",
     h."noteBySource",
     h."noteByDestination",
-    h."transferredAt",
+    h."transferredDate",
     h."transferredDateKey",
-    h."receivedAt",
+    h."receivedDate",
     COALESCE(fb."branchSk", MD5('-1')) AS "fromBranchSk",
     COALESCE(h."fromBranchId", -1) AS "fromBranchId",
     COALESCE(tb."branchSk", MD5('-1')) AS "toBranchSk",
@@ -24,7 +24,7 @@ SELECT
     d."totalTransferVnd",
     d."totalReceiveVnd",
     'VND' AS "currencyCode",
-    d."updatedAt"
+    d."updatedDate"
 FROM {{ ref('stgTransferDetails') }} AS d
 INNER JOIN {{ ref('stgTransfers') }} AS h
     ON h."transferId" = d."transferId"

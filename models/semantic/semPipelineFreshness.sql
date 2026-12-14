@@ -5,10 +5,10 @@ SELECT
     mr."startDataPeriod",
     mr."endDataPeriod",
     mr."status",
-    mr."startExtractTime",
-    mr."endExtractTime",
+    {{ toHcmTimestamptz('mr."startExtractTime"') }} AS "startExtractTime",
+    {{ toHcmTimestamptz('mr."endExtractTime"') }} AS "endExtractTime",
     mr."durationExtractMinutes",
     mr."recordsIngested",
-    mr."updatedDate"
+    {{ toHcmTimestamptz('mr."updatedDate"') }} AS "updatedDate"
 FROM {{ source('pmkDwRaw', 'masterRun') }} AS mr
 WHERE mr."runId" IS NOT NULL

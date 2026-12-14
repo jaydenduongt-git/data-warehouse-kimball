@@ -6,11 +6,11 @@ SELECT
     COALESCE(p."productSk", MD5('-1')) AS "productSk",
     ppb."priceBookName",
     ppb."isActive",
-    ppb."startAt",
-    ppb."endAt",
+    ppb."startDate",
+    ppb."endDate",
     ppb."priceVnd",
     'VND' AS "currencyCode",
-    ppb."updatedAt"
+    ppb."updatedDate"
 FROM {{ ref('stgProductPriceBooks') }} AS ppb
 LEFT JOIN {{ ref('dimPriceBook') }} AS pb
     ON pb."priceBookId" = ppb."priceBookId"

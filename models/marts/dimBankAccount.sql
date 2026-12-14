@@ -6,6 +6,6 @@ SELECT
     "accountType",
     "description",
     "retailerId",
-    "updatedAt",
-    CURRENT_TIMESTAMP AS "loadedAt"
+    "updatedDate",
+    CURRENT_TIMESTAMP AS "loadedDate"
 FROM {{ ref('stgBankAccounts') }}

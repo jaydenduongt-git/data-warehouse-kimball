@@ -1,7 +1,7 @@
 WITH "invoiceStats" AS (
     SELECT
         "customerCode",
-        MIN(CASE WHEN "statusCode" <> 2 THEN "eventAt" END) AS "firstInvoiceAt",
+        MIN(CASE WHEN "statusCode" <> 2 THEN "eventDate" END) AS "firstInvoiceDate",
         SUM(CASE WHEN "statusCode" <> 2 THEN 1 ELSE 0 END) AS "validInvoiceCount",
         SUM(CASE WHEN "statusCode" = 2 THEN 1 ELSE 0 END) AS "nonValidInvoiceCount"
     FROM {{ ref('stgInvoices') }}
@@ -27,8 +27,8 @@ WITH "invoiceStats" AS (
         c."lat",
         c."lon",
         c."customerCreatedBy",
-        c."customerCreatedAt",
-        c."customerModifiedAt",
+        c."customerCreatedDate",
+        c."customerModifiedDate",
         c."maskedPhone",
         c."maskedEmail",
         c."maskedTaxCode",
@@ -42,15 +42,15 @@ WITH "invoiceStats" AS (
         c."totalRevenueVnd",
         c."rewardPoint",
         c."totalPoint",
-        c."lastTransactionAt",
-        inv."firstInvoiceAt",
+        c."lastTransactionDate",
+        inv."firstInvoiceDate",
         COALESCE(inv."validInvoiceCount", 0) AS "validInvoiceCount",
         COALESCE(inv."nonValidInvoiceCount", 0) AS "nonValidInvoiceCount",
         c."validFrom",
         c."validTo",
         c."isCurrent",
-        c."updatedAt",
-        CURRENT_TIMESTAMP AS "loadedAt"
+        c."updatedDate",
+        CURRENT_TIMESTAMP AS "loadedDate"
     FROM {{ ref('stgCustomers') }} AS c
     LEFT JOIN "invoiceStats" AS inv
         ON inv."customerCode" = c."customerCode"
@@ -75,8 +75,8 @@ WITH "invoiceStats" AS (
         CAST(NULL AS NUMERIC(10, 7)) AS "lat",
         CAST(NULL AS NUMERIC(10, 7)) AS "lon",
         CAST(NULL AS VARCHAR) AS "customerCreatedBy",
-        CAST(NULL AS TIMESTAMPTZ) AS "customerCreatedAt",
-        CAST(NULL AS TIMESTAMPTZ) AS "customerModifiedAt",
+        CAST(NULL AS TIMESTAMPTZ) AS "customerCreatedDate",
+        CAST(NULL AS TIMESTAMPTZ) AS "customerModifiedDate",
         CAST(NULL AS VARCHAR) AS "maskedPhone",
         CAST(NULL AS VARCHAR) AS "maskedEmail",
         CAST(NULL AS VARCHAR) AS "maskedTaxCode",
@@ -90,15 +90,15 @@ WITH "invoiceStats" AS (
         CAST(0 AS NUMERIC(18, 2)) AS "totalRevenueVnd",
         CAST(0 AS NUMERIC(18, 2)) AS "rewardPoint",
         CAST(0 AS NUMERIC(18, 2)) AS "totalPoint",
-        CAST(NULL AS TIMESTAMPTZ) AS "lastTransactionAt",
-        inv."firstInvoiceAt",
+        CAST(NULL AS TIMESTAMPTZ) AS "lastTransactionDate",
+        inv."firstInvoiceDate",
         COALESCE(inv."validInvoiceCount", 0) AS "validInvoiceCount",
         COALESCE(inv."nonValidInvoiceCount", 0) AS "nonValidInvoiceCount",
         CAST(NULL AS TIMESTAMPTZ) AS "validFrom",
         CAST(NULL AS TIMESTAMPTZ) AS "validTo",
         TRUE AS "isCurrent",
-        CURRENT_TIMESTAMP AS "updatedAt",
-        CURRENT_TIMESTAMP AS "loadedAt"
+        CURRENT_TIMESTAMP AS "updatedDate",
+        CURRENT_TIMESTAMP AS "loadedDate"
     FROM (SELECT 1) AS dummy
     LEFT JOIN "invoiceStats" AS inv
         ON inv."customerCode" = 'WALKIN'
@@ -126,8 +126,8 @@ WITH "invoiceStats" AS (
         CAST(NULL AS NUMERIC(10, 7)) AS "lat",
         CAST(NULL AS NUMERIC(10, 7)) AS "lon",
         CAST(NULL AS VARCHAR) AS "customerCreatedBy",
-        CAST(NULL AS TIMESTAMPTZ) AS "customerCreatedAt",
-        CAST(NULL AS TIMESTAMPTZ) AS "customerModifiedAt",
+        CAST(NULL AS TIMESTAMPTZ) AS "customerCreatedDate",
+        CAST(NULL AS TIMESTAMPTZ) AS "customerModifiedDate",
         CAST(NULL AS VARCHAR) AS "maskedPhone",
         CAST(NULL AS VARCHAR) AS "maskedEmail",
         CAST(NULL AS VARCHAR) AS "maskedTaxCode",
@@ -141,15 +141,15 @@ WITH "invoiceStats" AS (
         CAST(0 AS NUMERIC(18, 2)) AS "totalRevenueVnd",
         CAST(0 AS NUMERIC(18, 2)) AS "rewardPoint",
         CAST(0 AS NUMERIC(18, 2)) AS "totalPoint",
-        CAST(NULL AS TIMESTAMPTZ) AS "lastTransactionAt",
-        CAST(NULL AS TIMESTAMPTZ) AS "firstInvoiceAt",
+        CAST(NULL AS TIMESTAMPTZ) AS "lastTransactionDate",
+        CAST(NULL AS TIMESTAMPTZ) AS "firstInvoiceDate",
         CAST(0 AS BIGINT) AS "validInvoiceCount",
         CAST(0 AS BIGINT) AS "nonValidInvoiceCount",
         CAST(NULL AS TIMESTAMPTZ) AS "validFrom",
         CAST(NULL AS TIMESTAMPTZ) AS "validTo",
         TRUE AS "isCurrent",
-        CURRENT_TIMESTAMP AS "updatedAt",
-        CURRENT_TIMESTAMP AS "loadedAt"
+        CURRENT_TIMESTAMP AS "updatedDate",
+        CURRENT_TIMESTAMP AS "loadedDate"
     WHERE NOT EXISTS (
         SELECT 1 FROM "baseCustomers" AS b WHERE b."customerCode" = 'UNKNOWN'
     )
