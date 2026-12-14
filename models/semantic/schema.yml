@@ -21,3 +21,29 @@ models:
       - name: salesLineSk
         quote: true
         tests: [not_null, unique]
+      - name: invoiceExportStatus
+        quote: true
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Ready: Hợp lệ xuất FAST', 'Blocked: Hóa đơn bị kẹt do có SP chưa map']
+
+  - name: semSalesReturnsDetail
+    description: Governed semantic view uniting atomic sales and customer return detail lines with invoice-linked attribution and masked customer IDs.
+    columns:
+      - name: detailRowSk
+        quote: true
+        tests: [not_null, unique]
+      - name: transactionType
+        quote: true
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Sale', 'Return']
+
+  - name: semSupplierReturns
+    description: Governed header-grain semantic view for supplier returns.
+    columns:
+      - name: supplierReturnSk
+        quote: true
+        tests: [not_null, unique]

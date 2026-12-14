@@ -19,12 +19,18 @@ SELECT
         THEN '***' || RIGHT(TRIM(a."CCCD"), 4)
         ELSE NULL
     END AS "maskedNationalId",
+    a."Người Tạo Khách"::TEXT AS "customerCreatedBy",
+    {{ toHcmTimestamptz('a."Ngày Tạo Khách"') }} AS "customerCreatedAt",
+    {{ toHcmTimestamptz('a."Ngày Chỉnh Sửa"') }} AS "customerModifiedAt",
+    a."Ghi Chú - MST"::TEXT AS "taxNote",
     a."MST sai chuẩn"::TEXT AS "invalidTaxNote",
     a."Bảng Giá Dùng Cao Nhất"::TEXT AS "topPriceBook",
     COALESCE(a."% Sử Dụng Cao Nhất", 0)::NUMERIC(8, 4) AS "topPriceBookPct",
     COALESCE(a."Số bảng giá đã dùng", 0)::BIGINT AS "distinctPriceBooksUsed",
+    a."Chi Tiết Bảng Giá Đã Dùng"::TEXT AS "priceBookUsageDetail",
     COALESCE(a."% Dùng Bảng Giá Mặc Định", 0)::NUMERIC(8, 4) AS "defaultPriceBookPct",
     a."Kênh Bán Dùng Cao Nhất"::TEXT AS "topSalesChannel",
     COALESCE(a."% Sử Dụng Kênh Bán Cao Nhất", 0)::NUMERIC(8, 4) AS "topSalesChannelPct",
+    a."Chi Tiết Kênh Bán Đã Dùng"::TEXT AS "salesChannelUsageDetail",
     {{ toHcmTimestamptz('a."refreshDate"') }} AS "refreshedAt"
 FROM {{ source('pmkDwRaw', 'factCustomerComplianceAudit') }} AS a

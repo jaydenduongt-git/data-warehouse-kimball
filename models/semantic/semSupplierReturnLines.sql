@@ -13,8 +13,10 @@ SELECT
     f."quantity",
     f."returnPriceVnd",
     f."lineDiscountVnd",
+    f."lineDiscountPct",
     f."lineTotalVnd",
     f."statusLabel",
+    f."statusRaw",
     f."currencyCode"
 FROM {{ ref('factSupplierReturnLines') }} AS f
 LEFT JOIN {{ ref('dimDate') }} AS d ON d."dateKey" = f."returnDateKey"

@@ -9,6 +9,9 @@ SELECT
     d."yearMonth",
     f."auditGroup",
     f."customerType",
+    f."customerCreatedBy",
+    f."customerCreatedAt",
+    f."customerModifiedAt",
     f."defaultPriceBook",
     f."invoicePriceBook",
     f."invoiceSalesChannel",
@@ -18,8 +21,10 @@ SELECT
     f."topPriceBook",
     f."topPriceBookPct",
     f."distinctPriceBooksUsed",
+    f."priceBookUsageDetail",
     f."defaultPriceBookPct",
     f."topSalesChannel",
-    f."topSalesChannelPct"
+    f."topSalesChannelPct",
+    f."salesChannelUsageDetail"
 FROM {{ ref('factCustomerComplianceAudit') }} AS f
 LEFT JOIN {{ ref('dimDate') }} AS d ON d."dateKey" = f."purchaseDateKey"

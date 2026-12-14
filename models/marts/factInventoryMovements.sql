@@ -12,7 +12,11 @@ SELECT
     po."purchaseOrderCode" AS "docCode",
     po."quantity" AS "qtyIn",
     CAST(0 AS NUMERIC(18, 4)) AS "qtyOut",
-    po."quantity" AS "netQty"
+    po."quantity" AS "netQty",
+    po."quantity" AS "sendQuantity",
+    po."quantity" AS "receiveQuantity",
+    CAST(0 AS NUMERIC(18, 4)) AS "transitVarianceQty",
+    'included' AS "reportingStatus"
 FROM {{ ref('factPurchaseOrderLines') }} AS po
 WHERE po."statusId" = 3
 
@@ -32,12 +36,15 @@ SELECT
     ret."returnCode" AS "docCode",
     ret."quantity" AS "qtyIn",
     CAST(0 AS NUMERIC(18, 4)) AS "qtyOut",
-    ret."quantity" AS "netQty"
+    ret."quantity" AS "netQty",
+    ret."quantity" AS "sendQuantity",
+    ret."quantity" AS "receiveQuantity",
+    CAST(0 AS NUMERIC(18, 4)) AS "transitVarianceQty",
+    ret."reportingStatus"
 FROM {{ ref('factReturnLines') }} AS ret
 LEFT JOIN {{ ref('dimBranch') }} AS b ON b."branchId" = ret."branchId"
 LEFT JOIN {{ ref('dimProduct') }} AS p ON p."productId" = ret."productId"
-WHERE ret."reportingStatus" = 'included'
-  AND ret."statusCode" = 1
+WHERE ret."statusCode" = 1
 
 UNION ALL
 
@@ -55,7 +62,11 @@ SELECT
     tr."transferCode" AS "docCode",
     tr."receiveQuantity" AS "qtyIn",
     CAST(0 AS NUMERIC(18, 4)) AS "qtyOut",
-    tr."receiveQuantity" AS "netQty"
+    tr."receiveQuantity" AS "netQty",
+    tr."sendQuantity",
+    tr."receiveQuantity",
+    CAST(0 AS NUMERIC(18, 4)) AS "transitVarianceQty",
+    'included' AS "reportingStatus"
 FROM {{ ref('factTransferLines') }} AS tr
 WHERE tr."statusCode" = 3
 
@@ -74,8 +85,12 @@ SELECT
     tr."transferId" AS "docId",
     tr."transferCode" AS "docCode",
     CAST(0 AS NUMERIC(18, 4)) AS "qtyIn",
-    tr."sendQuantity" AS "qtyOut",
-    -tr."sendQuantity" AS "netQty"
+    tr."receiveQuantity" AS "qtyOut",
+    -tr."receiveQuantity" AS "netQty",
+    tr."sendQuantity",
+    tr."receiveQuantity",
+    CAST(0 AS NUMERIC(18, 4)) AS "transitVarianceQty",
+    'included' AS "reportingStatus"
 FROM {{ ref('factTransferLines') }} AS tr
 WHERE tr."statusCode" = 3
 
@@ -95,12 +110,15 @@ SELECT
     s."invoiceCode" AS "docCode",
     CAST(0 AS NUMERIC(18, 4)) AS "qtyIn",
     s."quantity" AS "qtyOut",
-    -s."quantity" AS "netQty"
+    -s."quantity" AS "netQty",
+    s."quantity" AS "sendQuantity",
+    s."quantity" AS "receiveQuantity",
+    CAST(0 AS NUMERIC(18, 4)) AS "transitVarianceQty",
+    s."reportingStatus"
 FROM {{ ref('factSalesLines') }} AS s
 LEFT JOIN {{ ref('dimBranch') }} AS b ON b."branchId" = s."branchId"
 LEFT JOIN {{ ref('dimProduct') }} AS p ON p."productId" = s."productId"
-WHERE s."reportingStatus" = 'included'
-  AND s."statusCode" = 1
+WHERE s."statusCode" = 1
 
 UNION ALL
 
@@ -118,7 +136,11 @@ SELECT
     sr."returnCode" AS "docCode",
     CAST(0 AS NUMERIC(18, 4)) AS "qtyIn",
     sr."quantity" AS "qtyOut",
-    -sr."quantity" AS "netQty"
+    -sr."quantity" AS "netQty",
+    sr."quantity" AS "sendQuantity",
+    sr."quantity" AS "receiveQuantity",
+    CAST(0 AS NUMERIC(18, 4)) AS "transitVarianceQty",
+    'included' AS "reportingStatus"
 FROM {{ ref('factSupplierReturnLines') }} AS sr
 LEFT JOIN {{ ref('dimBranch') }} AS b
     ON LOWER(TRIM(b."branchName")) = LOWER(TRIM(sr."branchName"))

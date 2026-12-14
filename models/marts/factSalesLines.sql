@@ -1,4 +1,5 @@
--- DEC-001: Proportional header discount & surcharge allocation by gross line amount
+-- DEC-001 / DEC-K15: Proportional header discount allocation (residual-preserving); subTotal already net of line discount; surcharge kept separate
+-- DEC-K14: statusCode IN (1, 3) recognized for revenue; statusCode = 1 recognized for quantity
 -- DEC-003: VND-only baseline ('VND')
 -- DEC-004: KiotViet snapshot cost baseline (productInventories.cost)
 -- DEC-005: API authoritative; imports backfill missing history via stgInvoices
@@ -23,13 +24,18 @@ WITH "invoiceGrossTotals" AS (
         i."customerCode",
         i."saleChannelName",
         i."invoicePriceList",
+        i."description",
+        i."discountRatio" AS "headerDiscountRatio",
         i."statusCode",
         d."productId",
         d."productCode",
         d."quantity",
         d."unitPrice",
+        d."grossBeforeLineDiscountVnd",
         d."grossAmount",
         d."lineDiscount",
+        d."lineDiscountTotalVnd",
+        d."discountRatio" AS "lineDiscountRatio",
         i."headerDiscount",
         COALESCE(s."totalSurcharge", 0)::NUMERIC(18, 2) AS "headerSurcharge",
         COALESCE(gt."invoiceGrossTotal", 0)::NUMERIC(18, 2) AS "invoiceGrossTotal",
@@ -45,6 +51,45 @@ WITH "invoiceGrossTotals" AS (
     LEFT JOIN {{ ref('stgProductInventories') }} AS inv
         ON d."productId" = inv."productId"
        AND i."branchId" = inv."branchId"
+),
+
+"allocatedHeader" AS (
+    SELECT
+        lb.*,
+        CASE
+            WHEN lb."invoiceGrossTotal" > 0
+            THEN (
+                ROUND(
+                    (SUM(lb."grossAmount") OVER (
+                        PARTITION BY lb."invoiceId"
+                        ORDER BY lb."productId", lb."detailId"
+                        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+                    ) / lb."invoiceGrossTotal") * lb."headerDiscount",
+                    2
+                )
+                - COALESCE(
+                    ROUND(
+                        (SUM(lb."grossAmount") OVER (
+                            PARTITION BY lb."invoiceId"
+                            ORDER BY lb."productId", lb."detailId"
+                            ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
+                        ) / lb."invoiceGrossTotal") * lb."headerDiscount",
+                        2
+                    ),
+                    0
+                )
+            )
+            ELSE 0
+        END::NUMERIC(18, 2) AS "allocatedDiscountAmount",
+        ROUND(
+            CASE
+                WHEN lb."invoiceGrossTotal" > 0
+                THEN lb."headerSurcharge" * (lb."grossAmount" / lb."invoiceGrossTotal")
+                ELSE 0
+            END,
+            2
+        )::NUMERIC(18, 2) AS "allocatedSurchargeAmount"
+    FROM "lineBase" AS lb
 )
 
 SELECT
@@ -63,46 +108,31 @@ SELECT
     lb."invoicePriceList",
     lb."quantity",
     lb."unitPrice",
+    lb."grossBeforeLineDiscountVnd",
     lb."grossAmount",
-    ROUND(
-        lb."lineDiscount" + CASE
-            WHEN lb."invoiceGrossTotal" > 0
-            THEN lb."headerDiscount" * (lb."grossAmount" / lb."invoiceGrossTotal")
-            ELSE 0
-        END,
-        2
-    )::NUMERIC(18, 2) AS "allocatedDiscountAmount",
-    ROUND(
-        CASE
-            WHEN lb."invoiceGrossTotal" > 0
-            THEN lb."headerSurcharge" * (lb."grossAmount" / lb."invoiceGrossTotal")
-            ELSE 0
-        END,
-        2
-    )::NUMERIC(18, 2) AS "allocatedSurchargeAmount",
-    ROUND(
-        lb."grossAmount"
-        - (lb."lineDiscount" + CASE
-            WHEN lb."invoiceGrossTotal" > 0
-            THEN lb."headerDiscount" * (lb."grossAmount" / lb."invoiceGrossTotal")
-            ELSE 0
-        END)
-        + CASE
-            WHEN lb."invoiceGrossTotal" > 0
-            THEN lb."headerSurcharge" * (lb."grossAmount" / lb."invoiceGrossTotal")
-            ELSE 0
-        END,
-        2
-    )::NUMERIC(18, 2) AS "netSalesAmount",
+    lb."lineDiscountTotalVnd",
+    lb."lineDiscountRatio",
+    lb."headerDiscountRatio",
+    lb."description",
+    lb."allocatedDiscountAmount",
+    lb."allocatedSurchargeAmount",
+    (lb."grossAmount" - lb."allocatedDiscountAmount")::NUMERIC(18, 2) AS "netSalesAmount",
+    CASE
+        WHEN lb."quantity" <> 0
+        THEN ROUND((lb."grossAmount" - lb."allocatedDiscountAmount") / lb."quantity", 2)
+        ELSE 0
+    END::NUMERIC(18, 2) AS "netUnitPriceVnd",
     lb."unitCostVnd",
     ROUND(lb."quantity" * lb."unitCostVnd", 2)::NUMERIC(18, 2) AS "cogsAmountVnd",
     'VND'::TEXT AS "currencyCode",
     lb."statusCode",
+    (lb."statusCode" IN (1, 3)) AS "isRevenueRecognized",
+    (lb."statusCode" = 1) AS "isQuantityRecognized",
     COALESCE(pr."reportingStatus", 'included')::TEXT AS "reportingStatus",
     lb."sourceSystem",
     lb."eventAt",
     CURRENT_TIMESTAMP AS "loadedAt"
-FROM "lineBase" AS lb
+FROM "allocatedHeader" AS lb
 LEFT JOIN {{ ref('dimCustomer') }} AS dc
     ON lb."customerCode" = dc."customerCode"
 LEFT JOIN {{ ref('dimProject') }} AS dp

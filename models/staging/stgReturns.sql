@@ -3,6 +3,7 @@ SELECT
     r."code"::TEXT AS "returnCode",
     r."invoiceId"::BIGINT AS "invoiceId",
     r."branchId"::INTEGER AS "branchId",
+    r."receivedById"::BIGINT AS "receivedByUserId",
     r."customerId"::BIGINT AS "customerId",
     COALESCE(NULLIF(TRIM(r."customerCode"), ''), 'WALKIN') AS "customerCode",
     COALESCE(r."returnTotal", 0)::NUMERIC(18, 2) AS "returnTotal",

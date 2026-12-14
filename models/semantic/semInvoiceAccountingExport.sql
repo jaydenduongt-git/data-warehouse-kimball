@@ -90,6 +90,12 @@ SELECT
     s."quantity",
     s."netSalesAmount",
     (xc."fastCustomerCode" IS NULL OR xp."fastProductCode" IS NULL) AS "hasMappingConflict",
+    SUM(CASE WHEN xp."fastProductCode" IS NULL THEN 1 ELSE 0 END) OVER (PARTITION BY s."invoiceId") AS "invoiceUnmappedProductLineCount",
+    CASE
+        WHEN SUM(CASE WHEN xp."fastProductCode" IS NULL THEN 1 ELSE 0 END) OVER (PARTITION BY s."invoiceId") > 0
+        THEN 'Blocked: Hóa đơn bị kẹt do có SP chưa map'
+        ELSE 'Ready: Hợp lệ xuất FAST'
+    END AS "invoiceExportStatus",
     CASE
         WHEN xc."fastCustomerCode" IS NULL AND xp."fastProductCode" IS NULL THEN 'Missing Customer & Product Crosswalk'
         WHEN xc."fastCustomerCode" IS NULL THEN 'Missing Customer Crosswalk'

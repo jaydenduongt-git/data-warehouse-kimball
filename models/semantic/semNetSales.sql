@@ -4,6 +4,9 @@ SELECT
     s."invoiceId" AS "docId",
     s."invoiceCode" AS "docCode",
     s."detailId" AS "docDetailId",
+    s."statusCode",
+    s."isRevenueRecognized",
+    s."isQuantityRecognized",
     s."dateKey",
     d."fullDate" AS "reportDate",
     d."yearMonth",
@@ -12,7 +15,9 @@ SELECT
     d."isWorkingDay",
     d."isTetHoliday",
     s."eventAt",
+    s."branchId",
     b."branchName",
+    s."soldByUserId",
     u."displayName" AS "soldByName",
     s."saleChannelName",
     s."invoicePriceList",
@@ -22,14 +27,17 @@ SELECT
     p."productCode",
     p."productName",
     p."categoryName",
-    s."quantity" AS "invoiceQuantity",
+    CASE WHEN s."isQuantityRecognized" THEN s."quantity" ELSE CAST(0 AS NUMERIC(18, 4)) END AS "invoiceQuantity",
     CAST(0 AS NUMERIC(18, 4)) AS "returnQuantity",
-    s."quantity" AS "netQuantity",
-    s."netSalesAmount" AS "invoiceRevenueVnd",
+    CASE WHEN s."isQuantityRecognized" THEN s."quantity" ELSE CAST(0 AS NUMERIC(18, 4)) END AS "netQuantity",
+    CASE WHEN s."isRevenueRecognized" THEN s."netSalesAmount" ELSE CAST(0 AS NUMERIC(18, 2)) END AS "invoiceRevenueVnd",
     CAST(0 AS NUMERIC(18, 2)) AS "returnAmountVnd",
-    s."netSalesAmount" AS "netSalesVnd",
-    s."cogsAmountVnd" AS "cogsVnd",
-    (s."netSalesAmount" - s."cogsAmountVnd") AS "grossMarginVnd",
+    CASE WHEN s."isRevenueRecognized" THEN s."netSalesAmount" ELSE CAST(0 AS NUMERIC(18, 2)) END AS "netSalesVnd",
+    CASE WHEN s."isQuantityRecognized" THEN s."cogsAmountVnd" ELSE CAST(0 AS NUMERIC(18, 2)) END AS "cogsVnd",
+    (
+        CASE WHEN s."isRevenueRecognized" THEN s."netSalesAmount" ELSE CAST(0 AS NUMERIC(18, 2)) END
+        - CASE WHEN s."isQuantityRecognized" THEN s."cogsAmountVnd" ELSE CAST(0 AS NUMERIC(18, 2)) END
+    ) AS "grossMarginVnd",
     s."currencyCode"
 FROM {{ ref('factSalesLines') }} AS s
 LEFT JOIN {{ ref('dimDate') }} AS d ON d."dateKey" = s."dateKey"
@@ -38,7 +46,7 @@ LEFT JOIN {{ ref('dimUser') }} AS u ON u."userId" = s."soldByUserId"
 LEFT JOIN {{ ref('dimCustomer') }} AS c ON c."customerSk" = s."customerSk"
 LEFT JOIN {{ ref('dimProduct') }} AS p ON p."productId" = s."productId"
 WHERE s."reportingStatus" = 'included'
-  AND s."statusCode" = 1
+  AND s."isRevenueRecognized" = TRUE
 
 UNION ALL
 
@@ -48,6 +56,9 @@ SELECT
     r."returnId" AS "docId",
     r."returnCode" AS "docCode",
     r."returnDetailId" AS "docDetailId",
+    r."statusCode",
+    r."isRevenueRecognized",
+    r."isQuantityRecognized",
     r."dateKey",
     d."fullDate" AS "reportDate",
     d."yearMonth",
@@ -56,10 +67,12 @@ SELECT
     d."isWorkingDay",
     d."isTetHoliday",
     r."eventAt",
+    r."branchId",
     b."branchName",
-    CAST(NULL AS VARCHAR) AS "soldByName",
-    'Return' AS "saleChannelName",
-    CAST(NULL AS VARCHAR) AS "invoicePriceList",
+    r."soldByUserId",
+    u."displayName" AS "soldByName",
+    r."saleChannelName",
+    r."invoicePriceList",
     c."customerCode",
     c."customerName",
     c."customerGroupName",
@@ -67,18 +80,19 @@ SELECT
     p."productName",
     p."categoryName",
     CAST(0 AS NUMERIC(18, 4)) AS "invoiceQuantity",
-    r."quantity" AS "returnQuantity",
-    -r."quantity" AS "netQuantity",
+    CASE WHEN r."isQuantityRecognized" THEN r."quantity" ELSE CAST(0 AS NUMERIC(18, 4)) END AS "returnQuantity",
+    CASE WHEN r."isQuantityRecognized" THEN -r."quantity" ELSE CAST(0 AS NUMERIC(18, 4)) END AS "netQuantity",
     CAST(0 AS NUMERIC(18, 2)) AS "invoiceRevenueVnd",
-    r."netReturnAmount" AS "returnAmountVnd",
-    -r."netReturnAmount" AS "netSalesVnd",
+    CASE WHEN r."isRevenueRecognized" THEN r."netReturnAmount" ELSE CAST(0 AS NUMERIC(18, 2)) END AS "returnAmountVnd",
+    CASE WHEN r."isRevenueRecognized" THEN -r."netReturnAmount" ELSE CAST(0 AS NUMERIC(18, 2)) END AS "netSalesVnd",
     CAST(0 AS NUMERIC(18, 2)) AS "cogsVnd",
-    -r."netReturnAmount" AS "grossMarginVnd",
+    CASE WHEN r."isRevenueRecognized" THEN -r."netReturnAmount" ELSE CAST(0 AS NUMERIC(18, 2)) END AS "grossMarginVnd",
     r."currencyCode"
 FROM {{ ref('factReturnLines') }} AS r
 LEFT JOIN {{ ref('dimDate') }} AS d ON d."dateKey" = r."dateKey"
 LEFT JOIN {{ ref('dimBranch') }} AS b ON b."branchId" = r."branchId"
+LEFT JOIN {{ ref('dimUser') }} AS u ON u."userId" = r."soldByUserId"
 LEFT JOIN {{ ref('dimCustomer') }} AS c ON c."customerSk" = r."customerSk"
 LEFT JOIN {{ ref('dimProduct') }} AS p ON p."productId" = r."productId"
 WHERE r."reportingStatus" = 'included'
-  AND r."statusCode" = 1
+  AND r."isRevenueRecognized" = TRUE

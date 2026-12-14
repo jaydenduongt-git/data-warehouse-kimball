@@ -15,6 +15,10 @@ SELECT
     rd."productId",
     rd."productCode",
     r."branchId",
+    r."receivedByUserId",
+    inv."soldByUserId",
+    COALESCE(inv."saleChannelName", 'Return') AS "saleChannelName",
+    inv."invoicePriceList",
     rd."quantity",
     rd."unitPrice",
     rd."returnSubTotal",
@@ -22,12 +26,16 @@ SELECT
     (rd."returnSubTotal" - rd."allocatedReturnDiscount")::NUMERIC(18, 2) AS "netReturnAmount",
     'VND'::TEXT AS "currencyCode",
     r."statusCode",
+    (r."statusCode" = 1) AS "isRevenueRecognized",
+    (r."statusCode" = 1) AS "isQuantityRecognized",
     COALESCE(pr."reportingStatus", 'included')::TEXT AS "reportingStatus",
     r."eventAt",
     CURRENT_TIMESTAMP AS "loadedAt"
 FROM {{ ref('stgReturnDetails') }} AS rd
 INNER JOIN {{ ref('stgReturns') }} AS r
     ON rd."returnId" = r."returnId"
+LEFT JOIN {{ ref('stgInvoices') }} AS inv
+    ON inv."invoiceId" = r."invoiceId"
 LEFT JOIN {{ ref('dimCustomer') }} AS dc
     ON r."customerCode" = dc."customerCode"
 LEFT JOIN {{ ref('dimProject') }} AS dp

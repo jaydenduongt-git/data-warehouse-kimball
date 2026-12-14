@@ -285,3 +285,37 @@ models:
       - name: productSk
         quote: true
         tests: [not_null]
+
+  - name: dimSupplier
+    description: Conformed supplier dimension built from purchase orders and supplier returns.
+    columns:
+      - name: supplierSk
+        quote: true
+        tests: [not_null, unique]
+      - name: supplierCode
+        quote: true
+        tests: [not_null]
+
+  - name: factSupplierReturns
+    description: Header-grain supplier return fact with gross return, header discount, and supplier payable amounts.
+    columns:
+      - name: supplierReturnSk
+        quote: true
+        tests: [not_null, unique]
+      - name: returnCode
+        quote: true
+        tests: [not_null]
+      - name: branchSk
+        quote: true
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dimBranch')
+              field: '"branchSk"'
+      - name: supplierSk
+        quote: true
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dimSupplier')
+              field: '"supplierSk"'

@@ -14,7 +14,11 @@ SELECT
     m."docCode",
     m."qtyIn",
     m."qtyOut",
-    m."netQty"
+    m."netQty",
+    m."sendQuantity",
+    m."receiveQuantity",
+    m."transitVarianceQty",
+    m."reportingStatus"
 FROM {{ ref('factInventoryMovements') }} AS m
 LEFT JOIN {{ ref('dimDate') }} AS d ON d."dateKey" = m."dateKey"
 LEFT JOIN {{ ref('dimBranch') }} AS b ON b."branchSk" = m."branchSk"
