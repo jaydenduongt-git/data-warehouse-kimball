@@ -1,0 +1,21 @@
+SELECT
+    f."cashflowSk",
+    f."cashflowId",
+    f."cashflowCode",
+    f."transAt",
+    f."transDateKey",
+    d."fullDate" AS "transDate",
+    d."yearMonth",
+    b."branchName",
+    f."partnerType",
+    f."partnerName",
+    f."cashGroup",
+    f."origin",
+    f."paymentMethod",
+    f."amountVnd",
+    f."statusLabel",
+    f."usedForFinancialReporting",
+    f."currencyCode"
+FROM {{ ref('factCashflow') }} AS f
+LEFT JOIN {{ ref('dimDate') }} AS d ON d."dateKey" = f."transDateKey"
+LEFT JOIN {{ ref('dimBranch') }} AS b ON b."branchSk" = f."branchSk"

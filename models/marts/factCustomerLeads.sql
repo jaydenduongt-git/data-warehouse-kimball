@@ -1,0 +1,22 @@
+SELECT
+    MD5(CAST("leadSeq" AS VARCHAR)) AS "leadSk",
+    "leadSeq",
+    "receivedAt",
+    "receivedDateKey",
+    "leadSource",
+    "leadName",
+    "customerCode",
+    "isConverted",
+    "maskedPhone",
+    "region",
+    "projectModelName",
+    "interestedItems",
+    "currentStatus",
+    "convertedBranchName",
+    "order1ValueVnd",
+    "order2ValueVnd",
+    "order3ValueVnd",
+    "avgOrderValueVnd",
+    'VND' AS "currencyCode",
+    "updatedAt"
+FROM {{ ref('stgCustomerLeadsAll') }}

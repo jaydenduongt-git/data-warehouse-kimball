@@ -1,0 +1,25 @@
+SELECT
+    f."complianceAuditSk",
+    f."branchName",
+    f."customerCode",
+    f."invoiceCode",
+    f."purchaseAt",
+    f."purchaseDateKey",
+    d."fullDate" AS "purchaseDate",
+    d."yearMonth",
+    f."auditGroup",
+    f."customerType",
+    f."defaultPriceBook",
+    f."invoicePriceBook",
+    f."invoiceSalesChannel",
+    f."maskedTaxCode",
+    f."maskedNationalId",
+    f."invalidTaxNote",
+    f."topPriceBook",
+    f."topPriceBookPct",
+    f."distinctPriceBooksUsed",
+    f."defaultPriceBookPct",
+    f."topSalesChannel",
+    f."topSalesChannelPct"
+FROM {{ ref('factCustomerComplianceAudit') }} AS f
+LEFT JOIN {{ ref('dimDate') }} AS d ON d."dateKey" = f."purchaseDateKey"

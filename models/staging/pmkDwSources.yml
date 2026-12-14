@@ -95,3 +95,7 @@ sources:
         description: KiotViet return combo components (verified in preProd).
       - name: cashflow
         description: KiotViet cashflow receipts & disbursements (verified in preProd).
+      - name: factCustomerComplianceAudit
+        description: Customer pricing/channel/tax compliance audit log (verified in preProd).
+      - name: complianceCohortConfig
+        description: Compliance cohort date-range configuration (verified in preProd).

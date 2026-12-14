@@ -228,3 +228,38 @@ models:
         tests:
           - accepted_values:
               values: ["VND"]
+
+  - name: factCustomerLeads
+    description: All 10,677 online customer leads (converted and unconverted) with masked phone.
+    columns:
+      - name: leadSk
+        quote: true
+        tests: [not_null, unique]
+
+  - name: dimComplianceCohort
+    description: Compliance cohort date-range configuration dimension.
+    columns:
+      - name: cohortSk
+        quote: true
+        tests: [not_null, unique]
+
+  - name: factCustomerComplianceAudit
+    description: Customer pricing, channel, and tax compliance audit log with masked PII.
+    columns:
+      - name: complianceAuditSk
+        quote: true
+        tests: [not_null, unique]
+
+  - name: factProductPriceBooks
+    description: Product-to-pricebook pricing fact table.
+    columns:
+      - name: productPriceBookSk
+        quote: true
+        tests: [not_null, unique]
+
+  - name: bridgeProductUnit
+    description: Product unit-of-measure conversion bridge.
+    columns:
+      - name: productUnitSk
+        quote: true
+        tests: [not_null, unique]
