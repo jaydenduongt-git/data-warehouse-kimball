@@ -75,3 +75,17 @@ models:
       - name: leadSk
         quote: true
         tests: [not_null, unique]
+
+  - name: semInvoiceDelivery
+    description: Governed semantic view for invoice delivery carrier, COD, and package dimensions.
+    columns:
+      - name: invoiceDeliverySk
+        quote: true
+        tests: [not_null, unique]
+
+  - name: semPipelineFreshness
+    description: Non-PII pipeline run freshness view for operational health visibility.
+    columns:
+      - name: pipelineRunSk
+        quote: true
+        tests: [not_null, unique]

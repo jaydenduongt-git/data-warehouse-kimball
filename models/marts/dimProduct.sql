@@ -1,6 +1,7 @@
 WITH "baseProducts" AS (
     SELECT
         MD5(CAST("productId" AS VARCHAR)) AS "productSk",
+        MD5(CONCAT(CAST("productId" AS VARCHAR), '|', COALESCE(CAST("sourceVersionId" AS VARCHAR), '0'))) AS "productVersionSk",
         "productId",
         "productCode",
         "barCode",
@@ -20,6 +21,13 @@ WITH "baseProducts" AS (
         "taxRateDirect",
         "allowsSale",
         "isActive",
+        "hasVariants",
+        "weight",
+        "taxType",
+        "minQuantity",
+        "maxQuantity",
+        "effectiveAt",
+        "expirationAt",
         "isCurrent",
         "updatedAt",
         CURRENT_TIMESTAMP AS "loadedAt"
@@ -29,6 +37,7 @@ WITH "baseProducts" AS (
 "unknownProduct" AS (
     SELECT
         MD5('-1') AS "productSk",
+        MD5('-1|0') AS "productVersionSk",
         CAST(-1 AS BIGINT) AS "productId",
         CAST('UNKNOWN' AS VARCHAR) AS "productCode",
         CAST(NULL AS VARCHAR) AS "barCode",
@@ -48,6 +57,13 @@ WITH "baseProducts" AS (
         CAST(0 AS NUMERIC(8, 4)) AS "taxRateDirect",
         FALSE AS "allowsSale",
         FALSE AS "isActive",
+        FALSE AS "hasVariants",
+        CAST(NULL AS NUMERIC(12, 3)) AS "weight",
+        CAST(NULL AS VARCHAR) AS "taxType",
+        CAST(NULL AS NUMERIC(18, 4)) AS "minQuantity",
+        CAST(NULL AS NUMERIC(18, 4)) AS "maxQuantity",
+        CAST(NULL AS TIMESTAMPTZ) AS "effectiveAt",
+        CAST(NULL AS TIMESTAMPTZ) AS "expirationAt",
         TRUE AS "isCurrent",
         CURRENT_TIMESTAMP AS "updatedAt",
         CURRENT_TIMESTAMP AS "loadedAt"

@@ -3,13 +3,38 @@ WITH "apiCustomers" AS (
         'kiotvietApi'::TEXT AS "sourceSystem",
         c."customerId"::TEXT AS "sourceCustomerId",
         COALESCE(NULLIF(TRIM(c."code"), ''), 'KV-' || c."customerId"::TEXT) AS "customerCode",
+        c."skCustomer"::BIGINT AS "sourceVersionId",
         c."name"::TEXT AS "customerName",
         c."customerGroupName"::TEXT AS "customerGroupName",
         c."customerTypeValue"::TEXT AS "customerType",
+        c."organization"::TEXT AS "organization",
+        c."gender" AS "gender",
+        CASE
+            WHEN c."birthDate" IS NULL THEN NULL
+            WHEN EXTRACT(YEAR FROM AGE(CURRENT_DATE, c."birthDate"::DATE)) < 25 THEN '<25'
+            WHEN EXTRACT(YEAR FROM AGE(CURRENT_DATE, c."birthDate"::DATE)) BETWEEN 25 AND 34 THEN '25-34'
+            WHEN EXTRACT(YEAR FROM AGE(CURRENT_DATE, c."birthDate"::DATE)) BETWEEN 35 AND 44 THEN '35-44'
+            WHEN EXTRACT(YEAR FROM AGE(CURRENT_DATE, c."birthDate"::DATE)) BETWEEN 45 AND 54 THEN '45-54'
+            ELSE '55+'
+        END AS "ageBand",
+        c."locationName"::TEXT AS "locationName",
+        c."wardName"::TEXT AS "wardName",
+        NULLIF(TRIM(c."googleMapLink"), '')::TEXT AS "googleMapLink",
+        COALESCE(
+            SUBSTRING(c."googleMapLink" FROM '!3d(-?\d+\.\d+)!4d-?\d+\.\d+'),
+            SUBSTRING(c."googleMapLink" FROM '[?&](?:query|q)=(-?\d+\.\d+),-?\d+\.\d+'),
+            SUBSTRING(c."googleMapLink" FROM '@(-?\d+\.\d+),-?\d+\.\d+')
+        )::NUMERIC(10, 7) AS "lat",
+        COALESCE(
+            SUBSTRING(c."googleMapLink" FROM '!3d-?\d+\.\d+!4d(-?\d+\.\d+)'),
+            SUBSTRING(c."googleMapLink" FROM '[?&](?:query|q)=-?\d+\.\d+,(-?\d+\.\d+)'),
+            SUBSTRING(c."googleMapLink" FROM '@-?\d+\.\d+,(-?\d+\.\d+)')
+        )::NUMERIC(10, 7) AS "lon",
         c."customerCreatedBy"::TEXT AS "customerCreatedBy",
         {{ toHcmTimestamptz('c."customerCreatedDate"') }} AS "customerCreatedAt",
         {{ toHcmTimestamptz('c."customerModifiedDate"') }} AS "customerModifiedAt",
         {{ maskTail('c."contactNumber"') }} AS "maskedPhone",
+        {{ maskTail('c."email"') }} AS "maskedEmail",
         {{ maskTail('c."taxCode"') }} AS "maskedTaxCode",
         {{ maskTail('c."identificationNumber"') }} AS "maskedNationalId",
         c."branchId"::INTEGER AS "branchId",
@@ -22,11 +47,13 @@ WITH "apiCustomers" AS (
         COALESCE(c."rewardPoint", 0)::NUMERIC(18, 2) AS "rewardPoint",
         COALESCE(c."totalPoint", 0)::NUMERIC(18, 2) AS "totalPoint",
         {{ toHcmTimestamptz('c."lastTransactionDate"') }} AS "lastTransactionAt",
+        {{ toHcmTimestamptz('c."validFrom"') }} AS "validFrom",
+        {{ toHcmTimestamptz('c."validTo"') }} AS "validTo",
         COALESCE(c."isCurrent", TRUE) AS "isCurrent",
         {{ toHcmTimestamptz('c."updatedDate"') }} AS "updatedAt",
         ROW_NUMBER() OVER (
             PARTITION BY c."customerId"
-            ORDER BY COALESCE(c."isCurrent", FALSE) DESC, c."updatedDate" DESC NULLS LAST
+            ORDER BY COALESCE(c."isCurrent", FALSE) DESC, c."updatedDate" DESC NULLS LAST, c."skCustomer" DESC NULLS LAST
         ) AS "rn"
     FROM {{ source('pmkDwRaw', 'customers') }} AS c
     WHERE c."customerId" IS NOT NULL
@@ -37,13 +64,23 @@ WITH "apiCustomers" AS (
         "sourceSystem",
         "sourceCustomerId",
         "customerCode",
+        "sourceVersionId",
         "customerName",
         "customerGroupName",
         "customerType",
+        "organization",
+        "gender",
+        "ageBand",
+        "locationName",
+        "wardName",
+        "googleMapLink",
+        CASE WHEN "lat" BETWEEN -90 AND 90 THEN "lat" ELSE NULL END AS "lat",
+        CASE WHEN "lon" BETWEEN -180 AND 180 THEN "lon" ELSE NULL END AS "lon",
         "customerCreatedBy",
         "customerCreatedAt",
         "customerModifiedAt",
         "maskedPhone",
+        "maskedEmail",
         "maskedTaxCode",
         "maskedNationalId",
         "branchId",
@@ -56,6 +93,8 @@ WITH "apiCustomers" AS (
         "rewardPoint",
         "totalPoint",
         "lastTransactionAt",
+        "validFrom",
+        "validTo",
         "isCurrent",
         "updatedAt"
     FROM "apiCustomers"
@@ -67,25 +106,41 @@ WITH "apiCustomers" AS (
         'kiotvietImport'::TEXT AS "sourceSystem",
         NULLIF(TRIM(ci."Mã khách hàng"), '')::TEXT AS "sourceCustomerId",
         NULLIF(TRIM(ci."Mã khách hàng"), '')::TEXT AS "customerCode",
+        NULL::BIGINT AS "sourceVersionId",
         ci."Tên khách hàng"::TEXT AS "customerName",
         ci."Nhóm khách hàng"::TEXT AS "customerGroupName",
         ci."Loại khách"::TEXT AS "customerType",
+        ci."Tên công ty (xuất HĐ)"::TEXT AS "organization",
+        CASE
+            WHEN LOWER(TRIM(COALESCE(ci."Giới tính", ''))) IN ('nam', 'male', 'true', '1') THEN TRUE
+            WHEN LOWER(TRIM(COALESCE(ci."Giới tính", ''))) IN ('nữ', 'nu', 'female', 'false', '0') THEN FALSE
+            ELSE NULL
+        END AS "gender",
+        NULL::TEXT AS "ageBand",
+        ci."Khu vực giao hàng"::TEXT AS "locationName",
+        ci."Phường/Xã"::TEXT AS "wardName",
+        NULL::TEXT AS "googleMapLink",
+        NULL::NUMERIC(10, 7) AS "lat",
+        NULL::NUMERIC(10, 7) AS "lon",
         ci."Người tạo"::TEXT AS "customerCreatedBy",
-        NULL::TIMESTAMPTZ AS "customerCreatedAt",
+        {{ toHcmTimestamptz('NULLIF(TRIM(ci."Ngày tạo"), \'\')::TIMESTAMP') }} AS "customerCreatedAt",
         NULL::TIMESTAMPTZ AS "customerModifiedAt",
         {{ maskTail('ci."Điện thoại"') }} AS "maskedPhone",
+        {{ maskTail('ci."Email"') }} AS "maskedEmail",
         {{ maskTail('ci."MST (xuất HĐ)"') }} AS "maskedTaxCode",
         {{ maskTail('ci."Số CCCD/CMND (xuất HĐ)"') }} AS "maskedNationalId",
         NULL::INTEGER AS "branchId",
-        0::NUMERIC(18, 2) AS "debtVnd",
-        0::NUMERIC(18, 2) AS "customerOwedVnd",
-        0::NUMERIC(18, 2) AS "advancePaymentVnd",
-        0::INTEGER AS "debtDays",
-        0::NUMERIC(18, 2) AS "totalInvoicedVnd",
-        0::NUMERIC(18, 2) AS "totalRevenueVnd",
-        0::NUMERIC(18, 2) AS "rewardPoint",
-        0::NUMERIC(18, 2) AS "totalPoint",
-        NULL::TIMESTAMPTZ AS "lastTransactionAt",
+        COALESCE(ci."Nợ cần thu hiện tại", 0)::NUMERIC(18, 2) AS "debtVnd",
+        GREATEST(COALESCE(ci."Nợ cần thu hiện tại", 0), 0)::NUMERIC(18, 2) AS "customerOwedVnd",
+        ABS(LEAST(COALESCE(ci."Nợ cần thu hiện tại", 0), 0))::NUMERIC(18, 2) AS "advancePaymentVnd",
+        COALESCE(ci."Số ngày nợ", 0)::INTEGER AS "debtDays",
+        COALESCE(ci."Tổng bán", 0)::NUMERIC(18, 2) AS "totalInvoicedVnd",
+        COALESCE(ci."Tổng bán trừ trả hàng", 0)::NUMERIC(18, 2) AS "totalRevenueVnd",
+        COALESCE(ci."Điểm hiện tại", 0)::NUMERIC(18, 2) AS "rewardPoint",
+        COALESCE(ci."Tổng điểm", 0)::NUMERIC(18, 2) AS "totalPoint",
+        {{ toHcmTimestamptz('NULLIF(TRIM(ci."Ngày giao dịch cuối"), \'\')::TIMESTAMP') }} AS "lastTransactionAt",
+        {{ toHcmTimestamptz('ci."Ngày tải file"') }} AS "validFrom",
+        NULL::TIMESTAMPTZ AS "validTo",
         TRUE AS "isCurrent",
         {{ toHcmTimestamptz('ci."Ngày tải file"') }} AS "updatedAt"
     FROM {{ source('pmkDwRaw', 'customers_imports') }} AS ci
@@ -97,56 +152,6 @@ WITH "apiCustomers" AS (
       )
 )
 
-SELECT
-    "sourceSystem",
-    "sourceCustomerId",
-    "customerCode",
-    "customerName",
-    "customerGroupName",
-    "customerType",
-    "customerCreatedBy",
-    "customerCreatedAt",
-    "customerModifiedAt",
-    "maskedPhone",
-    "maskedTaxCode",
-    "maskedNationalId",
-    "branchId",
-    "debtVnd",
-    "customerOwedVnd",
-    "advancePaymentVnd",
-    "debtDays",
-    "totalInvoicedVnd",
-    "totalRevenueVnd",
-    "rewardPoint",
-    "totalPoint",
-    "lastTransactionAt",
-    "isCurrent",
-    "updatedAt"
-FROM "dedupApiCustomers"
+SELECT * FROM "dedupApiCustomers"
 UNION ALL
-SELECT
-    "sourceSystem",
-    "sourceCustomerId",
-    "customerCode",
-    "customerName",
-    "customerGroupName",
-    "customerType",
-    "customerCreatedBy",
-    "customerCreatedAt",
-    "customerModifiedAt",
-    "maskedPhone",
-    "maskedTaxCode",
-    "maskedNationalId",
-    "branchId",
-    "debtVnd",
-    "customerOwedVnd",
-    "advancePaymentVnd",
-    "debtDays",
-    "totalInvoicedVnd",
-    "totalRevenueVnd",
-    "rewardPoint",
-    "totalPoint",
-    "lastTransactionAt",
-    "isCurrent",
-    "updatedAt"
-FROM "importCustomers"
+SELECT * FROM "importCustomers"

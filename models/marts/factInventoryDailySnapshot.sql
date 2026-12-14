@@ -12,6 +12,8 @@ SELECT
     pi."onHandQty",
     pi."onOrderQty",
     pi."reservedQty",
+    pi."minQuality",
+    pi."maxQuality",
     pi."unitCostVnd",
     ROUND(pi."onHandQty" * pi."unitCostVnd", 2)::NUMERIC(18, 2) AS "inventoryValueVnd",
     'VND'::TEXT AS "currencyCode",

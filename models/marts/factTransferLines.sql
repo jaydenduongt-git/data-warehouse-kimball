@@ -4,6 +4,8 @@ SELECT
     d."transferDetailId",
     h."transferCode",
     h."statusCode",
+    h."noteBySource",
+    h."noteByDestination",
     h."transferredAt",
     h."transferredDateKey",
     h."receivedAt",

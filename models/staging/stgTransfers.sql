@@ -8,6 +8,8 @@ SELECT
     t."createdById"::BIGINT AS "createdByUserId",
     t."fromBranchId"::INTEGER AS "fromBranchId",
     t."toBranchId"::INTEGER AS "toBranchId",
+    t."noteBySource"::TEXT AS "noteBySource",
+    t."noteByDestination"::TEXT AS "noteByDestination",
     {{ toHcmTimestamptz('t."updatedDate"') }} AS "updatedAt"
 FROM {{ source('pmkDwRaw', 'transfers') }} AS t
 WHERE t."id" IS NOT NULL

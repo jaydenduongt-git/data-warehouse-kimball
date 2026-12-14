@@ -359,3 +359,17 @@ models:
           - not_null
           - accepted_values:
               values: ['B2B', 'RETAIL']
+
+  - name: dimGeography
+    description: Conformed customer geography dimension (locationName, wardName).
+    columns:
+      - name: geographySk
+        quote: true
+        tests: [not_null, unique]
+
+  - name: factInvoiceDelivery
+    description: Invoice-grain delivery logistics fact (carrier, serviceType, COD, dimensions).
+    columns:
+      - name: invoiceDeliverySk
+        quote: true
+        tests: [not_null, unique]

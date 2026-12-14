@@ -99,3 +99,13 @@ sources:
         description: Customer pricing/channel/tax compliance audit log (verified in preProd).
       - name: complianceCohortConfig
         description: Compliance cohort date-range configuration (verified in preProd).
+      - name: tra_hang_ncc_imports
+        description: Raw supplier return import lines (verified in preProd).
+      - name: masterRun
+        description: Ops pipeline master run execution log (ops-only).
+      - name: masterRunDetail
+        description: Ops pipeline step detail execution log (ops-only).
+      - name: dataIntegrityLog
+        description: Ops QA integrity log (ops-only).
+      - name: documentChangeAudit
+        description: Finance late-modified document change audit log (ops-only).

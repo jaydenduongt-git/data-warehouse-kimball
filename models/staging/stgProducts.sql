@@ -1,6 +1,7 @@
 WITH "rankedProducts" AS (
     SELECT
         p."id"::BIGINT AS "productId",
+        p."product_sk"::BIGINT AS "sourceVersionId",
         COALESCE(NULLIF(TRIM(p."code"), ''), 'PRD-' || p."id"::TEXT) AS "productCode",
         NULLIF(TRIM(p."barCode"), '')::TEXT AS "barCode",
         p."name"::TEXT AS "productName",
@@ -19,6 +20,13 @@ WITH "rankedProducts" AS (
         COALESCE(p."taxRateDirect", 0)::NUMERIC(8, 4) AS "taxRateDirect",
         COALESCE(p."allowsSale", TRUE) AS "allowsSale",
         COALESCE(p."isActive", TRUE) AS "isActive",
+        COALESCE(p."hasVariants", FALSE) AS "hasVariants",
+        p."weight"::NUMERIC(12, 3) AS "weight",
+        p."taxType"::TEXT AS "taxType",
+        p."minQuantity"::NUMERIC(18, 4) AS "minQuantity",
+        p."maxQuantity"::NUMERIC(18, 4) AS "maxQuantity",
+        {{ toHcmTimestamptz('p."effective_date"') }} AS "effectiveAt",
+        {{ toHcmTimestamptz('p."expiration_date"') }} AS "expirationAt",
         COALESCE(p."is_current", TRUE) AS "isCurrent",
         {{ toHcmTimestamptz('COALESCE(p."modifiedDate", p."updatedDate", p."createdDate")') }} AS "updatedAt",
         ROW_NUMBER() OVER (
@@ -33,6 +41,7 @@ WITH "rankedProducts" AS (
 
 SELECT
     "productId",
+    "sourceVersionId",
     "productCode",
     "barCode",
     "productName",
@@ -51,6 +60,13 @@ SELECT
     "taxRateDirect",
     "allowsSale",
     "isActive",
+    "hasVariants",
+    "weight",
+    "taxType",
+    "minQuantity",
+    "maxQuantity",
+    "effectiveAt",
+    "expirationAt",
     "isCurrent",
     "updatedAt"
 FROM "rankedProducts"
