@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: semInventoryMovements
+    description: Governed semantic view of atomic inventory movements with branch, product, and calendar attributes.
+    columns:
+      - name: movementSk
+        quote: true
+        tests: [not_null, unique]
+
+  - name: semNetSales
+    description: Governed semantic view uniting included invoice sales lines and customer return lines with net sales and margin.
+    columns:
+      - name: netSalesLineSk
+        quote: true
+        tests: [not_null, unique]
+
+  - name: semInvoiceAccountingExport
+    description: Governed semantic view for FAST accounting export readiness with effective-dated company mapping and deduplicated crosswalks.
+    columns:
+      - name: salesLineSk
+        quote: true
+        tests: [not_null, unique]

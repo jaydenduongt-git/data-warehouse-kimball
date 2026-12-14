@@ -263,3 +263,25 @@ models:
       - name: productUnitSk
         quote: true
         tests: [not_null, unique]
+
+  - name: factInventoryMovements
+    description: Unified atomic inventory movement fact across purchases, customer returns, transfers, sales, and supplier returns.
+    columns:
+      - name: movementSk
+        quote: true
+        tests: [not_null, unique]
+      - name: movementType
+        quote: true
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['PURCHASE', 'CUSTOMER_RETURN', 'TRANSFER_IN', 'TRANSFER_OUT', 'SALE', 'SUPPLIER_RETURN']
+      - name: dateKey
+        quote: true
+        tests: [not_null]
+      - name: branchSk
+        quote: true
+        tests: [not_null]
+      - name: productSk
+        quote: true
+        tests: [not_null]

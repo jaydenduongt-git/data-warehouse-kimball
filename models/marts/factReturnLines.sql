@@ -21,6 +21,7 @@ SELECT
     rd."allocatedReturnDiscount",
     (rd."returnSubTotal" - rd."allocatedReturnDiscount")::NUMERIC(18, 2) AS "netReturnAmount",
     'VND'::TEXT AS "currencyCode",
+    r."statusCode",
     COALESCE(pr."reportingStatus", 'included')::TEXT AS "reportingStatus",
     r."eventAt",
     CURRENT_TIMESTAMP AS "loadedAt"
