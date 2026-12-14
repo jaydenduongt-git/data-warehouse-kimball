@@ -52,4 +52,22 @@ sources:
       - name: acctProductCrosswalk
         description: Product accounting crosswalk (VERIFY AGAINST LIVE SCHEMA/SOURCE).
       - name: dim_date
-        description: Calendar source table with Gregorian, fiscal, and Vietnamese lunar/Tet attributes (VERIFY AGAINST LIVE SCHEMA/SOURCE).
+        description: Calendar source table with Gregorian, fiscal, and Vietnamese lunar/Tet attributes (verified in preProd).
+      - name: categories
+        description: KiotViet product category hierarchy (verified in preProd).
+      - name: productAttributes
+        description: KiotViet product attribute key-value pairs (verified in preProd).
+      - name: priceBooks
+        description: KiotViet pricebook headers with SCD2 validity windows (verified in preProd).
+      - name: productPriceBooks
+        description: KiotViet product-to-pricebook pricing table (verified in preProd).
+      - name: customerGroups
+        description: KiotViet customer group master (verified in preProd).
+      - name: customerGroupDetails
+        description: KiotViet customer-to-group membership bridge source (verified in preProd).
+      - name: acctKiotvietCompany
+        description: KiotViet company entity mapping (verified in preProd).
+      - name: acctBranchCompanyMap
+        description: Branch-to-accounting-company effective-dated mapping (verified in preProd).
+      - name: bankAccounts
+        description: Bank account master (accountNumber masked in staging; verified in preProd).

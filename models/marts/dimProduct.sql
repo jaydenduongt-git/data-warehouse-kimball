@@ -1,0 +1,61 @@
+WITH "baseProducts" AS (
+    SELECT
+        MD5(CAST("productId" AS VARCHAR)) AS "productSk",
+        "productId",
+        "productCode",
+        "barCode",
+        "productName",
+        "fullName",
+        "categoryId",
+        "categoryName",
+        "tradeMarkId",
+        "tradeMarkName",
+        "unit",
+        "masterUnitId",
+        "masterProductId",
+        "conversionValue",
+        "basePriceVnd",
+        "priceVnd",
+        "priceAfterTaxVnd",
+        "taxRateDirect",
+        "allowsSale",
+        "isActive",
+        "isCurrent",
+        "updatedAt",
+        CURRENT_TIMESTAMP AS "loadedAt"
+    FROM {{ ref('stgProducts') }}
+),
+
+"unknownProduct" AS (
+    SELECT
+        MD5('-1') AS "productSk",
+        CAST(-1 AS BIGINT) AS "productId",
+        CAST('UNKNOWN' AS VARCHAR) AS "productCode",
+        CAST(NULL AS VARCHAR) AS "barCode",
+        CAST('Unknown Product' AS VARCHAR) AS "productName",
+        CAST('Unknown Product' AS VARCHAR) AS "fullName",
+        CAST(-1 AS BIGINT) AS "categoryId",
+        CAST('Uncategorized' AS VARCHAR) AS "categoryName",
+        CAST(NULL AS BIGINT) AS "tradeMarkId",
+        CAST('Unbranded' AS VARCHAR) AS "tradeMarkName",
+        CAST('Unit' AS VARCHAR) AS "unit",
+        CAST(NULL AS BIGINT) AS "masterUnitId",
+        CAST(NULL AS BIGINT) AS "masterProductId",
+        CAST(1 AS NUMERIC(18, 4)) AS "conversionValue",
+        CAST(0 AS NUMERIC(18, 2)) AS "basePriceVnd",
+        CAST(0 AS NUMERIC(18, 2)) AS "priceVnd",
+        CAST(0 AS NUMERIC(18, 2)) AS "priceAfterTaxVnd",
+        CAST(0 AS NUMERIC(8, 4)) AS "taxRateDirect",
+        FALSE AS "allowsSale",
+        FALSE AS "isActive",
+        TRUE AS "isCurrent",
+        CURRENT_TIMESTAMP AS "updatedAt",
+        CURRENT_TIMESTAMP AS "loadedAt"
+    WHERE NOT EXISTS (
+        SELECT 1 FROM "baseProducts" AS p WHERE p."productId" = -1
+    )
+)
+
+SELECT * FROM "baseProducts"
+UNION ALL
+SELECT * FROM "unknownProduct"

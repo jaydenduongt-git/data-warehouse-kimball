@@ -89,3 +89,78 @@ models:
         tests:
           - accepted_values:
               values: ["VND"]
+
+  - name: dimDate
+    description: Conformed Vietnamese calendar, fiscal, and lunar/Tet date dimension.
+    columns:
+      - name: dateKey
+        quote: true
+        tests: [not_null, unique]
+
+  - name: dimBranch
+    description: Conformed KiotViet operating branch dimension with -1 unknown fallback.
+    columns:
+      - name: branchSk
+        quote: true
+        tests: [not_null, unique]
+      - name: branchId
+        quote: true
+        tests: [not_null, unique]
+
+  - name: dimProduct
+    description: Conformed product dimension with category, unit, pricing, and -1 unknown fallback.
+    columns:
+      - name: productSk
+        quote: true
+        tests: [not_null, unique]
+      - name: productId
+        quote: true
+        tests: [not_null, unique]
+
+  - name: dimUser
+    description: Conformed staff/user dimension with masked phone and zero salary columns (DEC-K13).
+    columns:
+      - name: userSk
+        quote: true
+        tests: [not_null, unique]
+      - name: userId
+        quote: true
+        tests: [not_null, unique]
+
+  - name: dimCompany
+    description: Conformed accounting company entity dimension with masked tax code (DEC-K13).
+    columns:
+      - name: companySk
+        quote: true
+        tests: [not_null, unique]
+      - name: companyId
+        quote: true
+        tests: [not_null, unique]
+
+  - name: dimPriceBook
+    description: Conformed pricebook dimension.
+    columns:
+      - name: priceBookSk
+        quote: true
+        tests: [not_null, unique]
+
+  - name: dimBankAccount
+    description: Conformed bank account dimension with masked account number (DEC-K13).
+    columns:
+      - name: bankAccountSk
+        quote: true
+        tests: [not_null, unique]
+
+  - name: xwalkCustomer
+    description: Verified customer accounting crosswalk (unmatched rows quarantined in qUnmatchedCrosswalk).
+    columns:
+      - name: crosswalkId
+        quote: true
+        tests: [not_null, unique]
+
+  - name: xwalkProduct
+    description: Verified product accounting crosswalk (unmatched rows quarantined in qUnmatchedCrosswalk).
+    columns:
+      - name: crosswalkId
+        quote: true
+        tests: [not_null, unique]
