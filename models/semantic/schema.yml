@@ -89,3 +89,36 @@ models:
       - name: pipelineRunSk
         quote: true
         tests: [not_null, unique]
+
+  - name: semCustomerCallQueue
+    description: Actionable daily sales call queue (1 row per eligible customer for the latest month) with P1/P2/P3 priority, top 3 due SKUs, and credit review flags.
+    columns:
+      - name: customerSk
+        quote: true
+        tests: [not_null, unique]
+      - name: callPriority
+        quote: true
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['P1', 'P2', 'P3']
+      - name: recommendedAction
+        quote: true
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['REORDER_REMINDER', 'SKU_REPLENISHMENT', 'CREDIT_REVIEW', 'WIN_BACK', 'MANUAL_REVIEW']
+
+  - name: semCustomerSkuCadenceMonthly
+    description: Governed semantic view for customer-SKU replenishment cadence, coverage days, and suggested reorder quantities.
+    columns:
+      - name: customerSkuMonthSk
+        quote: true
+        tests: [not_null, unique]
+
+  - name: semCadenceBacktestSummary
+    description: Governed semantic summary of rolling-origin cadence backtest accuracy by month, customerType, and confidence.
+    columns:
+      - name: backtestSummarySk
+        quote: true
+        tests: [not_null, unique]

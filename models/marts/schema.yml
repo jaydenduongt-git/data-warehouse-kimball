@@ -359,6 +359,64 @@ models:
           - not_null
           - accepted_values:
               values: ['B2B', 'RETAIL']
+      - name: callReminderStatus
+        quote: true
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['NO_CADENCE', 'NOT_DUE', 'DUE', 'CALL_NOW', 'LAPSED']
+      - name: cadenceConfidence
+        quote: true
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['HIGH', 'MEDIUM', 'LOW']
+
+  - name: factCustomerSkuCadenceMonthly
+    description: Sparse periodic monthly snapshot of customer-SKU replenishment cadence and suggested reorder quantities.
+    columns:
+      - name: customerSkuMonthSk
+        quote: true
+        tests: [not_null, unique]
+      - name: customerSk
+        quote: true
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dimCustomer')
+              field: '"customerSk"'
+      - name: skuCadenceConfidence
+        quote: true
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['HIGH', 'MEDIUM', 'LOW']
+      - name: skuReminderStatus
+        quote: true
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['NO_CADENCE', 'NOT_DUE', 'DUE', 'CALL_NOW', 'LAPSED']
+
+  - name: factCadenceBacktest
+    description: Rolling-origin historical backtest comparing med8, roll28, and hybrid cadence estimators on completed purchase cycles.
+    columns:
+      - name: cadenceBacktestSk
+        quote: true
+        tests: [not_null, unique]
+      - name: customerSk
+        quote: true
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dimCustomer')
+              field: '"customerSk"'
+      - name: cadenceConfidence
+        quote: true
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['HIGH', 'MEDIUM', 'LOW']
 
   - name: dimGeography
     description: Conformed customer geography dimension (locationName, wardName).
