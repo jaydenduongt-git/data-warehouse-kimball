@@ -89,14 +89,19 @@ SELECT
     xp."fastProductName",
     s."quantity",
     s."netSalesAmount",
-    (xc."fastCustomerCode" IS NULL OR xp."fastProductCode" IS NULL) AS "hasMappingConflict",
-    SUM(CASE WHEN xp."fastProductCode" IS NULL THEN 1 ELSE 0 END) OVER (PARTITION BY s."invoiceId") AS "invoiceUnmappedProductLineCount",
+    (s."companyCode" IS NULL OR xc."fastCustomerCode" IS NULL OR xp."fastProductCode" IS NULL) AS "hasMappingConflict",
+    SUM(
+        CASE WHEN s."companyCode" IS NULL OR xc."fastCustomerCode" IS NULL OR xp."fastProductCode" IS NULL THEN 1 ELSE 0 END
+    ) OVER (PARTITION BY s."invoiceId") AS "invoiceUnmappedLineCount",
     CASE
-        WHEN SUM(CASE WHEN xp."fastProductCode" IS NULL THEN 1 ELSE 0 END) OVER (PARTITION BY s."invoiceId") > 0
-        THEN 'Blocked: Hóa đơn bị kẹt do có SP chưa map'
+        WHEN SUM(
+            CASE WHEN s."companyCode" IS NULL OR xc."fastCustomerCode" IS NULL OR xp."fastProductCode" IS NULL THEN 1 ELSE 0 END
+        ) OVER (PARTITION BY s."invoiceId") > 0
+        THEN 'Blocked: Hóa đơn bị kẹt do thiếu mapping (Cty/KH/SP)'
         ELSE 'Ready: Hợp lệ xuất FAST'
     END AS "invoiceExportStatus",
     CASE
+        WHEN s."companyCode" IS NULL THEN 'Missing Branch Company Mapping'
         WHEN xc."fastCustomerCode" IS NULL AND xp."fastProductCode" IS NULL THEN 'Missing Customer & Product Crosswalk'
         WHEN xc."fastCustomerCode" IS NULL THEN 'Missing Customer Crosswalk'
         WHEN xp."fastProductCode" IS NULL THEN 'Missing Product Crosswalk'

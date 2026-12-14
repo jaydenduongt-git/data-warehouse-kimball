@@ -26,7 +26,7 @@ models:
         tests:
           - not_null
           - accepted_values:
-              values: ['Ready: Hợp lệ xuất FAST', 'Blocked: Hóa đơn bị kẹt do có SP chưa map']
+              values: ['Ready: Hợp lệ xuất FAST', 'Blocked: Hóa đơn bị kẹt do thiếu mapping (Cty/KH/SP)']
 
   - name: semSalesReturnsDetail
     description: Governed semantic view uniting atomic sales and customer return detail lines with invoice-linked attribution and masked customer IDs.

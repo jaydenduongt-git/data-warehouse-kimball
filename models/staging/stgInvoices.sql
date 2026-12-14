@@ -27,7 +27,7 @@ WITH "apiInvoices" AS (
 "importInvoices" AS (
     SELECT DISTINCT ON (imp."Mã hóa đơn")
         'kiotvietImport'::TEXT AS "sourceSystem",
-        -ABS(HASHTEXT(imp."Mã hóa đơn"))::BIGINT AS "invoiceId",
+        -ABS(('x' || SUBSTR(MD5(imp."Mã hóa đơn"), 1, 15))::BIT(60)::BIGINT) AS "invoiceId",
         imp."Mã hóa đơn"::TEXT AS "invoiceCode",
         NULL::INTEGER AS "branchId",
         NULL::BIGINT AS "soldByUserId",
@@ -42,7 +42,10 @@ WITH "apiInvoices" AS (
         COALESCE(imp."Giảm giá hóa đơn", 0)::NUMERIC(18, 2) AS "headerDiscount",
         0::NUMERIC(10, 4) AS "discountRatio",
         NULL::TEXT AS "description",
-        1::INTEGER AS "statusCode",
+        CASE
+            WHEN UPPER(TRIM(COALESCE(imp."Trạng thái", ''))) LIKE '%HỦY%' THEN 2
+            ELSE 1
+        END::INTEGER AS "statusCode",
         imp."Trạng thái"::TEXT AS "statusValue",
         {{ toHcmTimestamptz('imp."Thời gian"') }} AS "eventDate",
         {{ toHcmTimestamptz('imp."updatedDate"') }} AS "updatedDate"
