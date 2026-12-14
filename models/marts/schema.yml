@@ -319,3 +319,43 @@ models:
           - relationships:
               to: ref('dimSupplier')
               field: '"supplierSk"'
+
+  - name: factCustomerOrders
+    description: Invoice-grain order lifecycle fact uniting API and imported invoices with qualifying lifecycle flags and customer order sequencing.
+    columns:
+      - name: customerOrderSk
+        quote: true
+        tests: [not_null, unique]
+      - name: customerSk
+        quote: true
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dimCustomer')
+              field: '"customerSk"'
+
+  - name: factCustomerMonthly
+    description: Periodic monthly customer snapshot tracking cohort retention, segment-aware lifecycle state, and cumulative revenue.
+    columns:
+      - name: customerMonthSk
+        quote: true
+        tests: [not_null, unique]
+      - name: customerSk
+        quote: true
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dimCustomer')
+              field: '"customerSk"'
+      - name: lifecycleState
+        quote: true
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['NEW', 'ACTIVE_REPEAT', 'AT_RISK', 'CHURNED', 'REACTIVATED']
+      - name: lifecycleSegment
+        quote: true
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['B2B', 'RETAIL']

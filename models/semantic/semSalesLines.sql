@@ -21,9 +21,11 @@ SELECT
     f."unitCostVnd",
     f."cogsAmountVnd",
     f."currencyCode",
+    f."statusCode",
     f."sourceSystem",
     f."eventAt"
 FROM {{ ref('factSalesLines') }} AS f
 LEFT JOIN {{ ref('dimProject') }} AS p
     ON f."projectSk" = p."projectSk"
 WHERE f."reportingStatus" = 'included'
+  AND f."isRevenueRecognized" = TRUE

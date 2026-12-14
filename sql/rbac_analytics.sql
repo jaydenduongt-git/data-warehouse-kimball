@@ -43,12 +43,12 @@ GRANT SELECT ON ALL TABLES IN SCHEMA "preProd" TO dbt_analytics_runner;
 REVOKE ALL ON SCHEMA public, "preProd", stg, "int", quarantine, analytics FROM bi_analytics_reader;
 GRANT USAGE ON SCHEMA sem TO bi_analytics_reader;
 GRANT SELECT ON ALL TABLES IN SCHEMA sem TO bi_analytics_reader;
-ALTER DEFAULT PRIVILEGES IN SCHEMA sem
+ALTER DEFAULT PRIVILEGES FOR ROLE dbt_analytics_runner IN SCHEMA sem
     GRANT SELECT ON TABLES TO bi_analytics_reader;
 
 -- 3) ai_analytics_reader: strict read-only on governed semantic layer with 30s timeout
 REVOKE ALL ON SCHEMA public, "preProd", stg, "int", quarantine, analytics FROM ai_analytics_reader;
 GRANT USAGE ON SCHEMA sem TO ai_analytics_reader;
 GRANT SELECT ON ALL TABLES IN SCHEMA sem TO ai_analytics_reader;
-ALTER DEFAULT PRIVILEGES IN SCHEMA sem
+ALTER DEFAULT PRIVILEGES FOR ROLE dbt_analytics_runner IN SCHEMA sem
     GRANT SELECT ON TABLES TO ai_analytics_reader;

@@ -20,8 +20,10 @@ SELECT
     f."allocatedReturnDiscount",
     f."netReturnAmount",
     f."currencyCode",
+    f."statusCode",
     f."eventAt"
 FROM {{ ref('factReturnLines') }} AS f
 LEFT JOIN {{ ref('dimProject') }} AS p
     ON f."projectSk" = p."projectSk"
 WHERE f."reportingStatus" = 'included'
+  AND f."isRevenueRecognized" = TRUE

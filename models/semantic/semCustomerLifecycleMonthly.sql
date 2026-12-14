@@ -1,0 +1,30 @@
+SELECT
+    m."customerMonthSk",
+    m."customerSk",
+    c."customerCode",
+    c."customerName",
+    c."customerGroupName",
+    c."customerType",
+    b."branchName",
+    m."yearMonth",
+    m."monthStartDate",
+    m."monthEndDate",
+    m."cohortYearMonth",
+    m."monthsSinceAcquisition",
+    m."lifecycleSegment",
+    m."hasPreApiHistory",
+    m."monthOrderCount",
+    m."monthNetSalesVnd",
+    m."monthReturnVnd",
+    m."monthNetRevenueVnd",
+    m."currentOwedOnMonthOrdersVnd",
+    m."lifetimeOrderCount",
+    m."lifetimeNetRevenueVnd",
+    m."lastOrderAtAsOfMonthEnd",
+    m."daysSinceLastOrder",
+    m."lifecycleState",
+    c."debtDays",
+    c."customerOwedVnd" AS "currentCustomerOwedVnd"
+FROM {{ ref('factCustomerMonthly') }} AS m
+LEFT JOIN {{ ref('dimCustomer') }} AS c ON c."customerSk" = m."customerSk"
+LEFT JOIN {{ ref('dimBranch') }} AS b ON b."branchId" = c."branchId"

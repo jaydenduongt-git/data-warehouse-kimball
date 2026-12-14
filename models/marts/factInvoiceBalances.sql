@@ -7,7 +7,7 @@ SELECT
     {{ toDateKey('i."eventAt"') }} AS "eventDateKey",
     COALESCE(b."branchSk", MD5('-1')) AS "branchSk",
     COALESCE(i."branchId", -1) AS "branchId",
-    COALESCE(c."customerSk", MD5('WALKIN')) AS "customerSk",
+    COALESCE(c."customerSk", CASE WHEN i."customerCode" = 'WALKIN' THEN MD5('WALKIN') ELSE MD5('-1') END) AS "customerSk",
     i."customerCode",
     i."statusCode",
     i."statusValue",

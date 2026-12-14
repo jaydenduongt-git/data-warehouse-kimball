@@ -7,7 +7,7 @@ SELECT
     h."orderDateKey",
     COALESCE(b."branchSk", MD5('-1')) AS "branchSk",
     COALESCE(h."branchId", -1) AS "branchId",
-    COALESCE(c."customerSk", MD5('WALKIN')) AS "customerSk",
+    COALESCE(c."customerSk", CASE WHEN h."customerCode" = 'WALKIN' THEN MD5('WALKIN') ELSE MD5('-1') END) AS "customerSk",
     COALESCE(p."productSk", MD5('-1')) AS "productSk",
     COALESCE(d."productId", -1) AS "productId",
     COALESCE(u."userSk", MD5('-1')) AS "userSk",

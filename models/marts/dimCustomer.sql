@@ -81,8 +81,46 @@ WITH "invoiceStats" AS (
     WHERE NOT EXISTS (
         SELECT 1 FROM "baseCustomers" AS b WHERE b."customerCode" = 'WALKIN'
     )
+),
+
+"unknownFallback" AS (
+    SELECT
+        MD5('-1') AS "customerSk",
+        'system' AS "sourceSystem",
+        '-1' AS "sourceCustomerId",
+        'UNKNOWN' AS "customerCode",
+        'Unknown Customer' AS "customerName",
+        'Unassigned' AS "customerGroupName",
+        CAST(NULL AS VARCHAR) AS "customerType",
+        CAST(NULL AS VARCHAR) AS "customerCreatedBy",
+        CAST(NULL AS TIMESTAMPTZ) AS "customerCreatedAt",
+        CAST(NULL AS TIMESTAMPTZ) AS "customerModifiedAt",
+        CAST(NULL AS VARCHAR) AS "maskedPhone",
+        CAST(NULL AS VARCHAR) AS "maskedTaxCode",
+        CAST(NULL AS VARCHAR) AS "maskedNationalId",
+        CAST(NULL AS INTEGER) AS "branchId",
+        CAST(0 AS NUMERIC(18, 2)) AS "debtVnd",
+        CAST(0 AS NUMERIC(18, 2)) AS "customerOwedVnd",
+        CAST(0 AS NUMERIC(18, 2)) AS "advancePaymentVnd",
+        CAST(0 AS INTEGER) AS "debtDays",
+        CAST(0 AS NUMERIC(18, 2)) AS "totalInvoicedVnd",
+        CAST(0 AS NUMERIC(18, 2)) AS "totalRevenueVnd",
+        CAST(0 AS NUMERIC(18, 2)) AS "rewardPoint",
+        CAST(0 AS NUMERIC(18, 2)) AS "totalPoint",
+        CAST(NULL AS TIMESTAMPTZ) AS "lastTransactionAt",
+        CAST(NULL AS TIMESTAMPTZ) AS "firstInvoiceAt",
+        CAST(0 AS BIGINT) AS "validInvoiceCount",
+        CAST(0 AS BIGINT) AS "nonValidInvoiceCount",
+        TRUE AS "isCurrent",
+        CURRENT_TIMESTAMP AS "updatedAt",
+        CURRENT_TIMESTAMP AS "loadedAt"
+    WHERE NOT EXISTS (
+        SELECT 1 FROM "baseCustomers" AS b WHERE b."customerCode" = 'UNKNOWN'
+    )
 )
 
 SELECT * FROM "baseCustomers"
 UNION ALL
 SELECT * FROM "walkinFallback"
+UNION ALL
+SELECT * FROM "unknownFallback"

@@ -98,7 +98,7 @@ SELECT
     lb."invoiceCode",
     lb."detailId",
     {{ toDateKey('lb."eventAt"') }} AS "dateKey",
-    COALESCE(dc."customerSk", MD5('WALKIN')) AS "customerSk",
+    COALESCE(dc."customerSk", CASE WHEN lb."customerCode" = 'WALKIN' THEN MD5('WALKIN') ELSE MD5('-1') END) AS "customerSk",
     COALESCE(dp."projectSk", MD5('UNASSIGNED')) AS "projectSk",
     lb."productId",
     lb."productCode",

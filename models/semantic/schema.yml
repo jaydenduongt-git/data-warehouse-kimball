@@ -47,3 +47,31 @@ models:
       - name: supplierReturnSk
         quote: true
         tests: [not_null, unique]
+
+  - name: semCustomerOrders
+    description: Governed invoice-grain customer order view excluding cancelled and excluded-project orders.
+    columns:
+      - name: customerOrderSk
+        quote: true
+        tests: [not_null, unique]
+
+  - name: semCustomerLifecycleMonthly
+    description: Governed monthly customer lifecycle view with cohort, retention state, and receivables context.
+    columns:
+      - name: customerMonthSk
+        quote: true
+        tests: [not_null, unique]
+
+  - name: semCohortRetention
+    description: Pre-aggregated cohort retention semantic view by cohortMonth, lifecycleSegment, and monthsSinceAcquisition.
+    columns:
+      - name: cohortRetentionSk
+        quote: true
+        tests: [not_null, unique]
+
+  - name: semCustomerLeads
+    description: Governed semantic view for lead conversion and acquisition attribution without exposing raw lead names.
+    columns:
+      - name: leadSk
+        quote: true
+        tests: [not_null, unique]
